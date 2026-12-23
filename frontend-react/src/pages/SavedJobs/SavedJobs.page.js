@@ -1,6 +1,7 @@
 // Page behaviour ported from frontend/saved-jobs.html.
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
+import { fillCompanyLogo } from "../../companyLogo.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -115,6 +116,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
             </div>
             <a href="/job-details?id=${encodeURIComponent(job.id)}" class="view-job-btn">View job</a>
           </div>`;
+        fillCompanyLogo(card.querySelector(".company-logo"), job, (job.company?.name || "C").trim().charAt(0).toUpperCase());
         jobsGrid.appendChild(card);
       });
 

@@ -1,6 +1,7 @@
 // Page behaviour ported from frontend/dashboard.html.
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
+import { fillCompanyLogo } from "../../companyLogo.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -274,7 +275,7 @@ if (!response.ok || result.success === false) {
 
         const icon = document.createElement("span");
         icon.className = "activity-icon";
-        icon.textContent = (job.title || "J").charAt(0).toUpperCase();
+        fillCompanyLogo(icon, job, (job.title || "J").charAt(0).toUpperCase());
 
         const info = document.createElement("div");
         info.className = "activity-info";
@@ -338,7 +339,7 @@ if (!response.ok || result.success === false) {
 
     const icon = document.createElement("span");
     icon.className = "activity-icon";
-    icon.textContent = (job.title || "J").charAt(0).toUpperCase();
+    fillCompanyLogo(icon, job, (job.title || "J").charAt(0).toUpperCase());
 
     const info = document.createElement("div");
     info.className = "activity-info";
@@ -817,7 +818,7 @@ if (!response.ok || result.success === false) {
 
               const icon = document.createElement("span");
               icon.className = "activity-icon";
-              icon.textContent = (job.title || "J").charAt(0).toUpperCase();
+              fillCompanyLogo(icon, job, (job.title || "J").charAt(0).toUpperCase());
 
               const info = document.createElement("div");
               info.className = "activity-info";

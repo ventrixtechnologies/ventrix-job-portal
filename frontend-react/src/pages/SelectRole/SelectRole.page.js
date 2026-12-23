@@ -47,7 +47,7 @@ export default function setupPage({ navigate }) {
     const selected = form.querySelector('input[name="role"]:checked');
     const role = selected ? selected.value : "";
 
-    if (!["JOB_SEEKER", "COMPANY"].includes(role)) {
+    if (role !== "JOB_SEEKER") {
       showMessage("Please select an account type to continue.");
       return;
     }

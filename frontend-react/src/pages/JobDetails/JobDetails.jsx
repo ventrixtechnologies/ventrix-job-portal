@@ -7,8 +7,27 @@ import { getToken, rememberRedirect } from "../../auth.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
 import jobsCss from "../Jobs/Jobs.css?inline";
 import css from "./JobDetails.css?inline";
+import { companyLogoUrl } from "../../companyLogo.js";
 
 const API_BASE = API_ORIGIN + "/api/v1";
+
+// Company logo, or the first letter if there is no logo or it fails to load.
+function CompanyBadge({ job }) {
+  const [failed, setFailed] = useState(false);
+  const url = companyLogoUrl(job);
+  const letter = (job.company?.name || "C").charAt(0).toUpperCase();
+  if (!url || failed) return <div className="jd-logo">{letter}</div>;
+  return (
+    <div className="jd-logo" style={{ background: "#fff", border: "1px solid #e5e7eb", overflow: "hidden" }}>
+      <img
+        src={url}
+        alt=""
+        onError={() => setFailed(true)}
+        style={{ width: "100%", height: "100%", objectFit: "contain", padding: 4, boxSizing: "border-box", display: "block" }}
+      />
+    </div>
+  );
+}
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 const RESUME_EXTENSIONS = [".pdf", ".doc", ".docx", ".txt"];
 
@@ -261,7 +280,7 @@ export default function JobDetails() {
             <div className="jd-layout">
               <article className="jd-card jd-main">
                 <div className="jd-heading">
-                  <div className="jd-logo">{(job.company?.name || "C").charAt(0).toUpperCase()}</div>
+                  <CompanyBadge job={job} />
                   <div>
                     <h1>{job.title}</h1>
                     <p className="jd-company">{job.company?.name || "Company"}</p>

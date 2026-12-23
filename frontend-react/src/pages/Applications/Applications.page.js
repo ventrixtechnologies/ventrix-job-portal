@@ -1,6 +1,7 @@
 // Page behaviour ported from frontend/applications.html.
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
+import { fillCompanyLogo } from "../../companyLogo.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -89,7 +90,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
       const logo = document.createElement("div");
       logo.className = "company-logo purple-logo";
-      logo.textContent = companyName.charAt(0).toUpperCase() || "V";
+      fillCompanyLogo(logo, job, companyName.charAt(0).toUpperCase() || "V");
 
       const info = document.createElement("div");
       const titleElement = document.createElement("strong");

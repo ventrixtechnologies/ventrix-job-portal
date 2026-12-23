@@ -17,6 +17,10 @@ export default function Login() {
       {" "}
       <header className="header">
         {" "}
+        <div className="header-left">
+          <a className="back-home" href="/" aria-label="Back to home" title="Back to home">
+            <span aria-hidden="true">←</span>
+          </a>
         <a className="brand" href="/" aria-label="VentrixCarros home">
           {" "}
           <img
@@ -28,8 +32,8 @@ export default function Login() {
               }).call(event.currentTarget);
             }}
           />{" "}
-          <span>VentrixCarros</span>{" "}
         </a>{" "}
+        </div>
         <div className="header-right">
           {" "}
           New here? <a href="/signup">Create account</a>{" "}

@@ -1,4 +1,5 @@
 import { usePage } from "../../hooks/usePage.js";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 import css from "./Dashboard.css?inline";
@@ -85,6 +86,19 @@ const headerVariants = {
 
 export default function Dashboard() {
   const shouldReduceMotion = useReducedMotion();
+  // Mobile: the menu is a drawer on the left, opened by the menu button.
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (event) => event.key === "Escape" && setMenuOpen(false);
+    window.addEventListener("keydown", onKey);
+    document.documentElement.classList.add("menu-drawer-open");
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.documentElement.classList.remove("menu-drawer-open");
+    };
+  }, [menuOpen]);
 
   usePage({
     title: "Dashboard | VentrixCarros",
@@ -135,6 +149,17 @@ export default function Dashboard() {
         animate="visible"
       >
         <div className="container navbar">
+          <button
+            type="button"
+            className="menu-toggle"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="dashboardSidebar"
+            onClick={() => setMenuOpen((value) => !value)}
+          >
+            <span aria-hidden="true">{menuOpen ? "✕" : "☰"}</span>
+          </button>
+
           <a href="/" className="logo" aria-label="VentrixCarros Home">
             <img
               src="/logo.png"
@@ -195,8 +220,20 @@ export default function Dashboard() {
             SIDEBAR
         ===================================== */}
 
+        {menuOpen && (
+          <div
+            className="sidebar-backdrop"
+            aria-hidden="true"
+            onClick={() => setMenuOpen(false)}
+          />
+        )}
+
         <motion.aside
-          className="sidebar"
+          id="dashboardSidebar"
+          className={`sidebar${menuOpen ? " is-open" : ""}`}
+          onClick={(event) => {
+            if (event.target.closest("a")) setMenuOpen(false);
+          }}
           variants={sidebarVariants}
           initial={shouldReduceMotion ? false : "hidden"}
           animate="visible"

@@ -57,6 +57,13 @@ export default function setupPage({ navigate }) {
       }
 
       const role = String(result.user.role || "").toUpperCase();
+
+      // First sign-in with Google or LinkedIn: complete the profile first.
+      if (result.isNewUser && role === "JOB_SEEKER") {
+        navigate.replace("/profile?welcome=1");
+        return;
+      }
+
       navigate.replace(
         takeRedirect(role, role === "COMPANY" ? "/company-dashboard" : "/dashboard")
       );

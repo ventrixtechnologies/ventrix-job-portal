@@ -1,4 +1,5 @@
 import { trackEvent } from "../../metaPixel.js";
+import { fillCompanyLogo } from "../../companyLogo.js";
 // Page behaviour ported from frontend/jobs.html.
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
@@ -186,6 +187,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
             </div>
             <button type="button" class="view-job-button" data-action="view" data-id="${escapeHTML(id)}">View job</button>
           </div>`;
+        fillCompanyLogo(card.querySelector(".company-logo"), job, company.charAt(0).toUpperCase());
         fragment.appendChild(card);
       });
 

@@ -58,9 +58,33 @@
     }
 
     .brand img {
-      width: 46px;
-      height: 46px;
+      display: block;
+      width: 150px;
+      height: 60px;
       object-fit: contain;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Back to home arrow: mobile only */
+    .back-home {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      text-decoration: none;
     }
 
     .header-right {
@@ -460,6 +484,10 @@
     }
 
     @media (max-width: 850px) {
+      .back-home {
+        display: inline-flex;
+      }
+
       .page {
         grid-template-columns: 1fr;
         max-width: 490px;
@@ -503,8 +531,8 @@
       }
 
       .brand img {
-        width: 37px;
-        height: 37px;
+        width: 120px;
+        height: 48px;
       }
 
       .header-right {

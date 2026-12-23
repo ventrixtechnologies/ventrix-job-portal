@@ -313,7 +313,8 @@ async function resolveOAuthUser({ provider, providerAccountId, email, name }) {
       passwordHash: null,
       role: "JOB_SEEKER",
       emailVerified: true,
-      needsRoleSelection: true,
+      // The job portal is for job seekers only. Companies sign up on Ventrix Hire.
+      needsRoleSelection: false,
       isActive: true,
       oauthAccounts: {
         create: {

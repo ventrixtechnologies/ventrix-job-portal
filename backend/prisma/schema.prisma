@@ -112,6 +112,8 @@ model Job {
   // Set for jobs that come from another system, e.g. "hire" for Ventrix Hire.
   externalSource String? @db.VarChar(20)
   externalId     String? @db.VarChar(64)
+  // Company logo image for jobs from Ventrix Hire (a public https URL).
+  companyLogoUrl String? @db.VarChar(500)
 
   company          User                @relation("CompanyJobs", fields: [companyId], references: [id], onDelete: Restrict)
   savedBy          SavedJob[]

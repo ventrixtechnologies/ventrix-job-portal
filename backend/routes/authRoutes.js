@@ -286,10 +286,11 @@ router.post("/signup", async (req, res) => {
       });
     }
 
-    if (!["JOB_SEEKER", "COMPANY"].includes(role)) {
+    // Only job seeker accounts can be created here. Companies use Ventrix Hire.
+    if (role !== "JOB_SEEKER") {
       return res.status(400).json({
         success: false,
-        message: "Please select a valid account type.",
+        message: "This portal is for job seekers. Companies can sign up on Ventrix Hire.",
       });
     }
 
@@ -1048,12 +1049,23 @@ router.post("/oauth/session", async (req, res) => {
       });
     }
 
+    // A brand-new social account (made in the last 15 minutes, no profile yet)
+    // is sent to My profile first so the person can complete it.
+    const profile = await prisma.profile.findUnique({
+      where: { userId: user.id },
+      select: { id: true }
+    });
+    const isNewUser =
+      !profile &&
+      Date.now() - new Date(user.createdAt).getTime() < 15 * 60 * 1000;
+
     return res.json({
       success: true,
       message: "Login successful.",
       token: createToken(user),
       user: publicUser(user),
-      needsRoleSelection: Boolean(user.needsRoleSelection)
+      needsRoleSelection: Boolean(user.needsRoleSelection),
+      isNewUser
     });
   } catch (error) {
     console.error("OAuth session handoff failed:", error.message);

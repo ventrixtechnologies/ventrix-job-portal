@@ -43,6 +43,19 @@ function getConfig() {
   return url && key.length >= 32 ? { url, key } : null;
 }
 
+// Full https URL of the company's logo on Ventrix Hire, or null.
+function companyLogoUrl(company) {
+  const path = company?.logoPath;
+  const config = getConfig();
+  if (!config || typeof path !== "string" || !path.startsWith("/api/public/")) return null;
+  try {
+    const url = new URL(path, new URL(config.url).origin);
+    return url.protocol === "https:" || url.hostname === "localhost" ? url.toString().slice(0, 500) : null;
+  } catch {
+    return null;
+  }
+}
+
 function isEnabled() {
   return getConfig() !== null;
 }
@@ -147,6 +160,7 @@ async function syncJobs(prisma) {
         location: job.location ? String(job.location).slice(0, 191) : null,
         jobType: JOB_TYPES[job.jobType] || "FULL_TIME",
         isActive: job.status === "active",
+        companyLogoUrl: companyLogoUrl(job.company),
       };
 
       await prisma.job.upsert({

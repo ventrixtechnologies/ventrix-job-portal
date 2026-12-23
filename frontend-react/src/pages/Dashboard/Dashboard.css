@@ -270,6 +270,16 @@ img {
   transform: translateY(-2px);
 }
 
+/* -------------------- MENU BUTTON (mobile only) -------------------- */
+
+.menu-toggle {
+  display: none;
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
 /* -------------------- SIDEBAR -------------------- */
 
 .sidebar {
@@ -1812,68 +1822,68 @@ a:focus-visible {
     font-size: 10px;
   }
 
-  /* Mobile horizontal sidebar */
+  /* Mobile: menu button in the header opens the sidebar as a drawer on the left */
+
+  .menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    margin-right: 2px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #0b1935;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .navbar > .logo {
+    margin-right: auto;
+  }
 
   .sidebar {
-    top: var(--header-height);
-    bottom: auto;
-
-    width: 100%;
-    height: 64px;
-
-    display: flex;
-    align-items: center;
-
-    padding: 7px 12px;
-
-    overflow-x: auto;
-    overflow-y: hidden;
-
-    border-right: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-
-    scrollbar-width: none;
+    top: 0;
+    bottom: 0;
+    left: -300px;
+    width: 270px;
+    max-width: 85vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 24px 14px;
+    z-index: 1200;
+    box-shadow: 20px 0 50px rgba(5, 10, 48, 0.3);
+    transition: left 0.25s ease;
   }
 
-  .sidebar::-webkit-scrollbar {
-    display: none;
+  .sidebar.is-open {
+    left: 0;
   }
 
-  .sidebar-label,
-  .sidebar-divider,
-  .profile-completion {
-    display: none;
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1150;
+    background: rgba(5, 10, 30, 0.45);
   }
 
-  .sidebar-nav {
-    width: max-content;
-    min-width: max-content;
-
-    flex-direction: row;
-    align-items: center;
-    gap: 7px;
+  html.menu-drawer-open,
+  html.menu-drawer-open body {
+    overflow: hidden;
   }
 
   .sidebar-link {
-    min-height: 42px;
-    padding: 9px 12px;
-
-    white-space: nowrap;
-    font-size: 10px;
-  }
-
-  .sidebar-link.active::before {
-    display: none;
-  }
-
-  .sidebar-icon {
-    width: auto;
+    min-height: 44px;
     font-size: 14px;
   }
 
   .dashboard-main {
     margin-left: 0;
-    margin-top: calc(var(--header-height) + 64px);
+    margin-top: var(--header-height);
     padding: 20px 0 40px;
   }
 

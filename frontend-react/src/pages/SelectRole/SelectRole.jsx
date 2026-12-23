@@ -22,16 +22,15 @@ export default function SelectRole() {
               event.currentTarget.style.display = "none";
             }}
           />
-          <span>VentrixCarros</span>
         </a>
       </header>
 
       <main className="role-main">
         <section className="role-card" aria-labelledby="selectRoleTitle">
           <div className="role-eyebrow">ALMOST DONE</div>
-          <h1 id="selectRoleTitle">How will you use VentrixCarros?</h1>
+          <h1 id="selectRoleTitle">Welcome to VentrixCarros</h1>
           <p className="role-subtitle">
-            Choose your account type to set up your workspace.
+            Your job seeker account is ready. Continue to set up your workspace.
           </p>
 
           <div
@@ -54,16 +53,6 @@ export default function SelectRole() {
                   <strong>Job seeker</strong>
                   <small>
                     Explore jobs, track applications, build resumes, and practice interviews.
-                  </small>
-                </span>
-              </label>
-
-              <label className="role-option">
-                <input type="radio" name="role" value="COMPANY" />
-                <span className="role-option-content">
-                  <strong>Employer / Company</strong>
-                  <small>
-                    Manage company hiring and post open positions on VentrixCarros.
                   </small>
                 </span>
               </label>

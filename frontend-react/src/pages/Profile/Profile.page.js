@@ -403,6 +403,15 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
       populateForm(result.profile || result);
 
+      // Shown once, right after a new account is created.
+      if (new URLSearchParams(window.location.search).get("welcome") === "1") {
+        showMessage(
+          "Welcome to VentrixCarros! Complete your profile so we can match you with the right jobs.",
+          "success"
+        );
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+
     } catch (error) {
       console.error("Profile loading error:", error);
 

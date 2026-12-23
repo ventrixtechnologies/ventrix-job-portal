@@ -403,17 +403,21 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
         showMessage(
           otpMessage,
-          "Account created! Opening your dashboard...",
+          "Account created! Let's set up your profile...",
           "success"
         );
 
         verifyButton.textContent = "Account created";
 
         const role = String(signupResult.user.role || "").toUpperCase();
-        const destination =
-          role === "COMPANY" ? "/company-dashboard" : "/dashboard";
+        // New job seekers complete their profile first.
+        if (role === "JOB_SEEKER") {
+          sessionStorage.removeItem("ventrixRedirect");
+          navigate.replace("/profile?welcome=1");
+          return;
+        }
 
-        navigate.replace(takeRedirect(role, destination));
+        navigate.replace(takeRedirect(role, "/company-dashboard"));
 
       } catch (error) {
         showMessage(otpMessage, error.message);
