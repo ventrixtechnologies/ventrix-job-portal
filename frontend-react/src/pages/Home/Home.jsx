@@ -13,17 +13,18 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./Home.css?inline";
 import setupPage from "./Home.page.js";
 
-// Router link with animation (no full page reload)
 const MotionLink = motion.create(Link);
 
 const NAV = [
   ["Home", "#home"],
   ["Find jobs", "/jobs"],
   ["AI tools", "#aiTools"],
-  ["About", "/about"],
+  ["About", "#about"],
 ];
 
 const FEATURES = ["/j1.jpeg", "/j2.jpeg", "/j3.jpeg", "/j4.jpeg", "/j5.jpeg"];
+
+const ABOUT_IMAGES = ["/a1.jpeg", "/a2.jpeg", "/a3.jpeg", "/a4.jpeg"];
 
 const SOCIALS = [
   {
@@ -78,42 +79,160 @@ const COLUMNS = [
 const EASE = [0.22, 1, 0.36, 1];
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 30 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+  hidden: {
+    opacity: 0,
+    y: 30,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: EASE,
+    },
+  },
 };
 
 const stagger = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.12 } },
+  visible: {
+    transition: {
+      staggerChildren: 0.12,
+    },
+  },
 };
 
 const inView = {
   initial: "hidden",
   whileInView: "visible",
-  viewport: { once: true, amount: 0.2 },
+  viewport: {
+    once: true,
+    amount: 0.2,
+  },
 };
 
 const press = {
-  whileHover: { scale: 1.05 },
-  whileTap: { scale: 0.96 },
+  whileHover: {
+    scale: 1.05,
+  },
+  whileTap: {
+    scale: 0.96,
+  },
 };
 
 const MOBILE_QUERY = "(max-width: 767px)";
 
 function useIsMobile() {
   const [isMobile, setIsMobile] = useState(
-    () => window.matchMedia(MOBILE_QUERY).matches,
+    () =>
+      typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches,
   );
 
   useEffect(() => {
-    const mql = window.matchMedia(MOBILE_QUERY);
-    const onChange = (e) => setIsMobile(e.matches);
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+
+    const handleChange = (event) => {
+      setIsMobile(event.matches);
+    };
+
+    setIsMobile(mediaQuery.matches);
+
+    mediaQuery.addEventListener("change", handleChange);
+
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
   }, []);
 
   return isMobile;
 }
+
+const headingVariants = {
+  hidden: {
+    opacity: 0,
+    y: -60,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.8,
+      ease: "easeOut",
+    },
+  },
+};
+
+const textVariants = {
+  hidden: {
+    opacity: 0,
+    y: 30,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.7,
+    },
+  },
+};
+
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.2,
+    },
+  },
+};
+
+const cardVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.7,
+    y: 60,
+    rotate: -5,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    rotate: 0,
+    transition: {
+      duration: 0.7,
+      ease: "easeOut",
+    },
+  },
+};
+
+const valueVariants = {
+  hidden: {
+    opacity: 0,
+    y: 30,
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: "easeOut",
+    },
+  },
+};
+
+const VALUES = [
+  {
+    title: "Our Purpose",
+    text: "VentrixCarros is a digital technology product under Ventrix Technologies, dedicated to exploring new possibilities through innovation, creativity and modern technology.",
+  },
+  {
+    title: "Our Approach",
+    text: "We focus on delivering smart, reliable and scalable digital solutions that simplify complex processes, enhance productivity and create meaningful digital experiences. Our approach combines technology and innovation to help businesses adapt to the evolving digital landscape.",
+  },
+  {
+    title: "Our Commitment",
+    text: "Driven by creativity and a passion for technology, VentrixCarros aims to transform ideas into practical digital solutions and build opportunities for a smarter, more connected future.",
+  },
+];
 
 export default function Home() {
   usePage({
@@ -134,15 +253,22 @@ export default function Home() {
   const [scrolled, setScrolled] = useState(false);
 
   const { scrollYProgress, scrollY } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 25 });
+
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 25,
+  });
 
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+
   const videoSrc = isMobile
     ? "/ventrix-job-video-mobile.mp4"
     : "/ventrix-job-video.mp4";
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    setMenuOpen(false);
+  };
 
   const skipLoader = () => {
     document.getElementById("loaderScreen")?.classList.add("hide");
@@ -155,14 +281,36 @@ export default function Home() {
   });
 
   useEffect(() => {
-    const onReady = () => setReady(true);
+    const onReady = () => {
+      setReady(true);
+    };
+
     window.addEventListener("ventrix:home-ready", onReady);
-    return () => window.removeEventListener("ventrix:home-ready", onReady);
+
+    return () => {
+      window.removeEventListener("ventrix:home-ready", onReady);
+    };
   }, []);
 
+  const gridReveal = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.15, delayChildren: 0.1 } },
+  };
+
+  const featureCard = {
+    hidden: { opacity: 0, y: 80, rotateX: 35, scale: 0.9 },
+    visible: {
+      opacity: 1,
+      y: 0,
+      rotateX: 0,
+      scale: 1,
+      transition: { type: "spring", stiffness: 80, damping: 16 },
+    },
+  };
   return (
     <MotionConfig reducedMotion="user">
       {/* ================= LOADING SCREEN ================= */}
+
       <div
         className="loader-screen"
         id="loaderScreen"
@@ -172,30 +320,54 @@ export default function Home() {
         <div className="loader-content">
           <motion.div
             className="loader-logo"
-            initial={{ opacity: 0, scale: 0.8, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: EASE }}
+            initial={{
+              opacity: 0,
+              scale: 0.8,
+              y: 20,
+            }}
+            animate={{
+              opacity: 1,
+              scale: 1,
+              y: 0,
+            }}
+            transition={{
+              duration: 0.8,
+              ease: EASE,
+            }}
           >
             <motion.span
               className="loader-glow"
               aria-hidden="true"
-              animate={{ opacity: [0.4, 1, 0.4], scale: [0.9, 1.1, 0.9] }}
+              animate={{
+                opacity: [0.4, 1, 0.4],
+                scale: [0.9, 1.1, 0.9],
+              }}
               transition={{
                 duration: 2.4,
                 repeat: Infinity,
                 ease: "easeInOut",
               }}
             />
+
             <motion.div
               className="loader-float"
-              animate={{ y: [0, -8, 0] }}
-              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              animate={{
+                y: [0, -8, 0],
+              }}
+              transition={{
+                duration: 3,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
             >
               <img src="/logo.png" alt="VentrixCarros" />
+
               <motion.span
                 className="loader-shine"
                 aria-hidden="true"
-                animate={{ backgroundPosition: ["130% 0%", "-30% 0%"] }}
+                animate={{
+                  backgroundPosition: ["130% 0%", "-30% 0%"],
+                }}
                 transition={{
                   duration: 1.4,
                   repeat: Infinity,
@@ -223,6 +395,7 @@ export default function Home() {
       </div>
 
       {/* ================= SCROLL PROGRESS ================= */}
+
       <motion.div
         className="scroll-progress"
         style={{ scaleX }}
@@ -230,11 +403,18 @@ export default function Home() {
       />
 
       {/* ================= HEADER ================= */}
+
       <motion.header
         className={`site-header ${scrolled ? "scrolled" : ""}`}
-        initial={{ y: -80, opacity: 0 }}
+        initial={{
+          y: -80,
+          opacity: 0,
+        }}
         animate={ready ? { y: 0, opacity: 1 } : { y: -80, opacity: 0 }}
-        transition={{ duration: 0.6, ease: EASE }}
+        transition={{
+          duration: 0.6,
+          ease: EASE,
+        }}
       >
         <div className="container navbar">
           <motion.a
@@ -300,6 +480,7 @@ export default function Home() {
             >
               Log in
             </MotionLink>
+
             <MotionLink
               to="/signup"
               className="btn btn-primary"
@@ -313,8 +494,8 @@ export default function Home() {
       </motion.header>
 
       {/* ================= HERO ================= */}
+
       <section id="home" className="hero">
-        {/* key reloads the video when the source changes */}
         <video
           key={videoSrc}
           className="hero-video"
@@ -341,11 +522,13 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ================= AI TOOLS ================= */}
+      {/* ================= AI TOOLS / FEATURES ================= */}
+
       <section id="aiTools" className="features">
         <div className="container">
           <motion.div className="features-head" variants={fadeUp} {...inView}>
             <h2>Everything you need to get hired</h2>
+
             <p>
               Build stronger applications, identify your gaps, and practice for
               the moments that matter with AI-powered career tools.
@@ -354,10 +537,10 @@ export default function Home() {
 
           <motion.div
             className="feature-grid"
-            variants={stagger}
+            variants={gridReveal}
             initial="hidden"
             whileInView="visible"
-            viewport={{ once: true, amount: 0.1 }}
+            viewport={{ once: true, amount: 0.15 }}
           >
             {FEATURES.map((src, index) => (
               <motion.img
@@ -366,32 +549,134 @@ export default function Home() {
                 alt={`VentrixCarros feature ${index + 1}`}
                 className="feature-image"
                 loading="lazy"
-                variants={fadeUp}
-                whileHover={{ y: -8 }}
+                variants={featureCard}
+                style={{ transformPerspective: 900 }}
+                whileHover={{
+                  y: -10,
+                  scale: 1.04,
+                  transition: { type: "spring", stiffness: 300, damping: 18 },
+                }}
               />
             ))}
           </motion.div>
         </div>
       </section>
 
+      {/* ================= ABOUT SECTION ================= */}
+
+      <section id="about" className="about-us">
+        <div className="container">
+          {/* Intro */}
+
+          <motion.div
+            className="about-head"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{
+              once: true,
+              amount: 0.3,
+            }}
+          >
+            <motion.h2 variants={headingVariants}>
+              About VentrixCarros
+            </motion.h2>
+
+            <motion.p className="about-tagline" variants={textVariants}>
+              To create impactful digital solutions that shape the future of
+              technology.
+            </motion.p>
+
+            <motion.p variants={textVariants}>
+              To make technology more accessible, efficient and valuable through
+              continuous innovation.
+            </motion.p>
+          </motion.div>
+
+          {/* About Images */}
+
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{
+              once: true,
+              amount: 0.2,
+            }}
+            className="about_section"
+          >
+            {ABOUT_IMAGES.map((item, index) => (
+              <motion.div
+                key={item}
+                variants={cardVariants}
+                whileHover={{
+                  y: -12,
+                  scale: 1.04,
+                  transition: {
+                    duration: 0.3,
+                  },
+                }}
+                className="about_section-box"
+              >
+                <img
+                  src={item}
+                  alt={`About VentrixCarros ${index + 1}`}
+                  className="about_section-img"
+                  loading="lazy"
+                />
+              </motion.div>
+            ))}
+          </motion.div>
+
+          {/* Purpose / Approach / Commitment */}
+
+          <motion.div
+            className="about-values"
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{
+              once: true,
+              amount: 0.2,
+            }}
+          >
+            {VALUES.map((item) => (
+              <motion.article
+                key={item.title}
+                className="about-value"
+                variants={valueVariants}
+              >
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </motion.article>
+            ))}
+          </motion.div>
+        </div>
+      </section>
+
       {/* ================= FOOTER ================= */}
+
       <footer className="site-footer">
         <motion.div
           className="container footer-grid"
           variants={stagger}
           {...inView}
         >
+          {/* Brand */}
+
           <motion.div variants={fadeUp}>
             <img
               src="/logo.png"
               alt="VentrixCarros logo"
               className="footer-logo"
+              loading="lazy"
             />
+
             <p>
               Helping job seekers discover opportunities, prepare with
               confidence, and build better careers with intelligent career
               tools.
             </p>
+
             <div className="footer-socials">
               {SOCIALS.map(({ icon: Icon, label, href }) => (
                 <motion.a
@@ -401,14 +686,21 @@ export default function Home() {
                   rel="noopener noreferrer"
                   aria-label={label}
                   title={label}
-                  whileHover={{ y: -4, scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
+                  whileHover={{
+                    y: -4,
+                    scale: 1.1,
+                  }}
+                  whileTap={{
+                    scale: 0.95,
+                  }}
                 >
                   <Icon />
                 </motion.a>
               ))}
             </div>
           </motion.div>
+
+          {/* Footer Columns */}
 
           {COLUMNS.map(([heading, links]) => (
             <motion.div
@@ -417,6 +709,7 @@ export default function Home() {
               variants={fadeUp}
             >
               <h3>{heading}</h3>
+
               {links.map(([label, href]) => (
                 <MotionLink key={href} to={href} whileHover={{ x: 5 }}>
                   {label}
@@ -426,6 +719,8 @@ export default function Home() {
           ))}
         </motion.div>
 
+        {/* Footer Highlight */}
+
         <div className="container">
           <motion.div
             className="footer-highlight"
@@ -434,20 +729,25 @@ export default function Home() {
           >
             <div>
               <h3>Your next career move starts here.</h3>
+
               <p>
                 Discover opportunities and take the next step with confidence.
               </p>
             </div>
+
             <MotionLink to="/signup" className="btn btn-outline" {...press}>
               Get started →
             </MotionLink>
           </motion.div>
         </div>
 
+        {/* Footer Bottom */}
+
         <div className="container footer-bottom">
           <p>
             © {new Date().getFullYear()} VentrixCarros. All rights reserved.
           </p>
+
           <p>Built for your next career move ✦</p>
         </div>
       </footer>
