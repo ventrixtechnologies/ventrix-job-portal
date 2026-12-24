@@ -474,9 +474,80 @@ async function sendContactEmail({ to, name, email, category, subject, message })
   });
 }
 
+// ========================================
+// APPLICATION UPDATE EMAIL
+// ========================================
+
+// Tells a job seeker about a recruiter's action on their application.
+async function sendApplicationUpdateEmail({
+  email,
+  name,
+  jobTitle,
+  companyName,
+  title,
+  message,
+  details = {}
+}) {
+  const frontendUrl = (process.env.FRONTEND_URL || "http://localhost:5500")
+    .split(",")[0]
+    .trim()
+    .replace(/\/+$/, "");
+  const applicationsUrl = `${frontendUrl}/applications`;
+  const greeting = String(name || "there");
+  const company = companyName ? ` at ${companyName}` : "";
+
+  const rows = [
+    ["Job", `${jobTitle || "Your application"}${company}`],
+    details.when ? ["Date and time", `${details.when} (IST)`] : null,
+    details.mode ? ["Mode", details.mode] : null,
+    details.meetingLink ? ["Meeting link", details.meetingLink] : null
+  ].filter(Boolean);
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;padding:24px;color:#172033">
+      <h2 style="color:#2563eb;margin-top:0">${escapeHtml(title)}</h2>
+      <p>Hello ${escapeHtml(greeting)},</p>
+      <p>${escapeHtml(message)}</p>
+      <div style="background:#eff6ff;padding:16px 18px;border-radius:8px">
+        ${rows
+          .map(([label, value]) =>
+            label === "Meeting link"
+              ? `<p style="margin:6px 0"><strong>${label}:</strong> <a href="${escapeHtml(value)}">${escapeHtml(value)}</a></p>`
+              : `<p style="margin:6px 0"><strong>${label}:</strong> ${escapeHtml(value)}</p>`
+          )
+          .join("")}
+      </div>
+      <p style="margin-top:20px">
+        <a href="${escapeHtml(applicationsUrl)}" style="display:inline-block;background:#2563eb;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none">View my applications</a>
+      </p>
+      <p style="color:#64748b;font-size:12px">Ventrix CareerOS</p>
+    </div>
+  `;
+
+  const text = [
+    `Hello ${greeting},`,
+    "",
+    message,
+    "",
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    "",
+    `View my applications: ${applicationsUrl}`,
+    "",
+    "Ventrix CareerOS"
+  ].join("\n");
+
+  return sendEmail({
+    to: email,
+    subject: `${title}: ${jobTitle || "your application"}`,
+    text,
+    html
+  });
+}
+
 module.exports = {
   sendContactEmail,
   sendOtpEmail,
   sendLoginAlertEmail,
-  sendDailyJobDigestEmail
+  sendDailyJobDigestEmail,
+  sendApplicationUpdateEmail
 };

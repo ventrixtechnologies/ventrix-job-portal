@@ -152,6 +152,8 @@ model Application {
 
   // The matching application ID in Ventrix Hire, when the job came from Hire.
   externalId String? @db.VarChar(64)
+  // The last Hire interview the job seeker was told about (id, status, date and time).
+  hireInterviewKey String? @db.VarChar(100)
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   job  Job  @relation(fields: [jobId], references: [id], onDelete: Cascade)

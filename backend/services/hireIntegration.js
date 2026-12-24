@@ -9,6 +9,8 @@
 //
 // Turned on by setting HIRE_API_URL and HIRE_INTEGRATION_KEY.
 
+const emailService = require("./emailService");
+
 const SOURCE = "hire";
 // Long enough for a free Render instance to wake up (about 50 seconds).
 const REQUEST_TIMEOUT_MS = 60000;
@@ -36,6 +38,84 @@ const STATUS_MESSAGES = {
   OFFERED: "was successful. The company will contact you",
   REJECTED: "was not taken forward this time",
 };
+
+// Portal status -> the email type Hire uses when it emails the candidate itself.
+const HIRE_EMAIL_TYPES = {
+  SHORTLISTED: "shortlisted",
+  OFFERED: "selected",
+  REJECTED: "rejected",
+};
+
+const INTERVIEW_MODES = {
+  online: "Online",
+  in_person: "In person",
+  phone: "Phone",
+};
+
+function interviewKey(interview) {
+  if (!interview?.id) return null;
+  return [interview.id, interview.status, interview.date, interview.time].join(":").slice(0, 100);
+}
+
+function interviewIsUpcoming(interview) {
+  const day = new Date(`${interview.date}T23:59:59+05:30`);
+  return !Number.isNaN(day.getTime()) && day.getTime() >= Date.now();
+}
+
+// What to tell the job seeker about an interview, or null when there is nothing new.
+function interviewNotice(interview, jobTitle) {
+  if (interview.status === "scheduled" && interviewIsUpcoming(interview)) {
+    const when = [interview.date, interview.time].filter(Boolean).join(" at ");
+    const mode = INTERVIEW_MODES[interview.mode] || "";
+    return {
+      kind: "interview",
+      title: "Interview scheduled",
+      message: `Your interview for ${jobTitle} is scheduled on ${when}${mode ? ` (${mode.toLowerCase()})` : ""}.`,
+      details: {
+        when,
+        mode,
+        meetingLink: /^https:\/\//i.test(interview.meetingLink || "") ? interview.meetingLink : null,
+      },
+    };
+  }
+  if (interview.status === "cancelled") {
+    return {
+      kind: "interview_cancelled",
+      title: "Interview cancelled",
+      message: `Your interview for ${jobTitle} was cancelled. The company may contact you with a new time.`,
+      details: {},
+    };
+  }
+  return null;
+}
+
+async function notifyJobSeeker(prisma, application, notice) {
+  await prisma.notification
+    .create({
+      data: {
+        userId: application.userId,
+        title: notice.title,
+        message: notice.message,
+        type: notice.kind === "status" ? "APPLICATION" : "INTERVIEW",
+      },
+    })
+    .catch((error) => console.error("Could not save application notification:", error.message));
+
+  if (!notice.email || !application.user?.email) return;
+  try {
+    await emailService.sendApplicationUpdateEmail({
+      email: application.user.email,
+      name: application.user.name,
+      jobTitle: application.job.title,
+      companyName: application.job.company?.name,
+      title: notice.title,
+      message: notice.message,
+      details: notice.details,
+    });
+  } catch (error) {
+    console.error("Could not email application update:", error.message);
+  }
+}
 
 function getConfig() {
   const url = (process.env.HIRE_API_URL || "").trim().replace(/\/+$/, "");
@@ -265,7 +345,9 @@ async function syncApplicationStatuses(prisma, { userId } = {}) {
         userId: true,
         status: true,
         externalId: true,
-        job: { select: { title: true } },
+        hireInterviewKey: true,
+        user: { select: { email: true, name: true } },
+        job: { select: { title: true, company: { select: { name: true } } } },
       },
       take: 1000,
     });
@@ -281,29 +363,42 @@ async function syncApplicationStatuses(prisma, { userId } = {}) {
       const remoteById = new Map(remote.map((item) => [String(item.id), item]));
 
       for (const application of batch) {
-        const next = STATUSES[remoteById.get(application.externalId)?.status];
-        if (!next || next === application.status) continue;
+        const remoteApplication = remoteById.get(application.externalId);
+        if (!remoteApplication) continue;
+        const hireEmails = Array.isArray(remoteApplication.hireEmails)
+          ? remoteApplication.hireEmails
+          : [];
 
-        await prisma.application.update({
-          where: { id: application.id },
-          data: { status: next },
-        });
-        changed += 1;
+        const next = STATUSES[remoteApplication.status];
+        if (next && next !== application.status) {
+          await prisma.application.update({
+            where: { id: application.id },
+            data: { status: next },
+          });
+          changed += 1;
 
-        const phrase = STATUS_MESSAGES[next];
-        if (phrase) {
-          await prisma.notification
-            .create({
-              data: {
-                userId: application.userId,
-                title: "Application update",
-                message: `Your application for ${application.job.title} ${phrase}.`,
-                type: "APPLICATION",
-              },
-            })
-            .catch((error) =>
-              console.error("Could not save application notification:", error.message)
-            );
+          const phrase = STATUS_MESSAGES[next];
+          if (phrase) {
+            await notifyJobSeeker(prisma, application, {
+              kind: "status",
+              title: "Application update",
+              message: `Your application for ${application.job.title} ${phrase}.`,
+              // Skip the email when Hire has already emailed the candidate about it.
+              email: !hireEmails.includes(HIRE_EMAIL_TYPES[next]),
+              details: {},
+            });
+          }
+        }
+
+        const interview = remoteApplication.interview;
+        const key = interviewKey(interview);
+        if (key && key !== application.hireInterviewKey) {
+          await prisma.application.update({
+            where: { id: application.id },
+            data: { hireInterviewKey: key },
+          });
+          const notice = interviewNotice(interview, application.job.title);
+          if (notice) await notifyJobSeeker(prisma, application, { ...notice, email: true });
         }
       }
     }

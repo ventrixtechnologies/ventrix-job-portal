@@ -5,7 +5,28 @@ const {
   authorizeRoles
 } = require("../middleware/authMiddleware");
 
+const hireIntegration = require("../services/hireIntegration");
 const router = express.Router();
+
+// Checks Ventrix Hire for recruiter actions at most once a minute per person,
+// so the pop-up shows news soon after HR acts.
+const SYNC_EVERY_MS = 60 * 1000;
+const lastSyncByUser = new Map();
+
+async function syncFromHire(prisma, userId) {
+  if (!hireIntegration.isEnabled()) return;
+  const now = Date.now();
+  if (now - (lastSyncByUser.get(userId) || 0) < SYNC_EVERY_MS) return;
+  lastSyncByUser.set(userId, now);
+  if (lastSyncByUser.size > 5000) lastSyncByUser.clear();
+
+  await Promise.race([
+    hireIntegration
+      .syncApplicationStatuses(prisma, { userId })
+      .catch((error) => console.error("Hire status sync failed:", error.message)),
+    new Promise((resolve) => setTimeout(resolve, 3000))
+  ]);
+}
 
 // Only authenticated students can access student notifications.
 router.use(
@@ -19,6 +40,7 @@ router.get("/", async (req, res, next) => {
   try {
     const prisma = req.app.locals.prisma;
     const userId = req.auth.userId;
+    await syncFromHire(prisma, userId);
 
     const [notifications, unreadCount] = await Promise.all([
       prisma.notification.findMany({

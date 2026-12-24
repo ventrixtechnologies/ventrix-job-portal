@@ -3,6 +3,7 @@ import { Routes, Route } from "react-router-dom";
 import LinkInterceptor from "./components/LinkInterceptor.jsx";
 import MetaPixel from "./components/MetaPixel.jsx";
 import SeekerSidebar from "./components/SeekerSidebar.jsx";
+import NotificationToaster from "./components/NotificationToaster.jsx";
 import RequireAuth from "./components/RequireAuth.jsx";
 import NotFound from "./pages/NotFound.jsx";
 
@@ -48,6 +49,7 @@ export default function App() {
       <LinkInterceptor />
       <MetaPixel />
       <SeekerSidebar />
+      <NotificationToaster />
       <Routes>
         <Route path="/about" element={<About />} />
         <Route
