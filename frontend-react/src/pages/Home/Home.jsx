@@ -4,7 +4,6 @@ import {
   AnimatePresence,
   motion,
   MotionConfig,
-  useInView,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
@@ -26,16 +25,27 @@ const MotionLink = motion.create(Link);
 // Brand name used in text and labels. The logo itself is /logo.png.
 const BRAND = "VentrixCerros";
 
-// Background video. To use your own files, put e.g. "/ventrix-job-video.mp4".
+// Desktop background video. To use your own files, put e.g. "/ventrix-job-video.mp4".
 const HERO_VIDEO =
   "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/creative_studio_video.mp4";
 const HERO_VIDEO_SPEED = 0.7;
+
+// Original phone video.
+const MOBILE_VIDEO = "/ventrix-job-video-mobile.mp4";
 
 const NAV = [
   ["Home", "#home"],
   ["Services", "#aiTools"],
   ["About", "#about"],
   ["Process", "#process"],
+];
+
+// Original menu, used on phones.
+const MOBILE_NAV = [
+  ["Home", "#home"],
+  ["Find jobs", "/jobs"],
+  ["AI tools", "#aiTools"],
+  ["About", "#about"],
 ];
 
 const FEATURES = ["/j1.jpeg", "/j2.jpeg", "/j3.jpeg", "/j4.jpeg", "/j5.jpeg"];
@@ -135,6 +145,28 @@ const press = {
     scale: 0.96,
   },
 };
+
+// Phones get the original design, wider screens get the new one.
+const MOBILE_QUERY = "(max-width: 767px)";
+
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(
+    () =>
+      typeof window !== "undefined" && window.matchMedia(MOBILE_QUERY).matches,
+  );
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(MOBILE_QUERY);
+    const handleChange = () => setIsMobile(mediaQuery.matches);
+
+    handleChange();
+    mediaQuery.addEventListener("change", handleChange);
+
+    return () => mediaQuery.removeEventListener("change", handleChange);
+  }, []);
+
+  return isMobile;
+}
 
 const headingVariants = {
   hidden: {
@@ -302,7 +334,8 @@ export default function Home() {
   const drawerRef = useRef(null);
 
   const reducedMotion = useReducedMotion();
-  const heroVisible = useInView(heroRef);
+  const isMobile = useIsMobile();
+  const [heroVisible, setHeroVisible] = useState(true);
   const paused = userPaused ?? Boolean(reducedMotion);
 
   const { scrollYProgress, scrollY } = useScroll();
@@ -359,6 +392,24 @@ export default function Home() {
     };
   }, []);
 
+  // Close any open menu when switching between phone and desktop layouts.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [isMobile]);
+
+  // Track whether the desktop hero is on screen.
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return undefined;
+
+    const observer = new IntersectionObserver(([entry]) =>
+      setHeroVisible(entry.isIntersecting),
+    );
+    observer.observe(hero);
+
+    return () => observer.disconnect();
+  }, [isMobile]);
+
   // Background video: slow speed, pause when paused or scrolled out of view.
   useEffect(() => {
     const video = videoRef.current;
@@ -373,11 +424,11 @@ export default function Home() {
     } else {
       video.play()?.catch(() => {});
     }
-  }, [paused, heroVisible]);
+  }, [paused, heroVisible, isMobile]);
 
-  // Stop the page scrolling behind the drawer.
+  // Stop the page scrolling behind the desktop/tablet drawer.
   useEffect(() => {
-    if (!menuOpen) return undefined;
+    if (!menuOpen || isMobile) return undefined;
 
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -385,7 +436,7 @@ export default function Home() {
     return () => {
       document.body.style.overflow = previous;
     };
-  }, [menuOpen]);
+  }, [menuOpen, isMobile]);
 
   // Mobile drawer: Escape to close, close on desktop width, move focus in.
   useEffect(() => {
@@ -515,218 +566,344 @@ export default function Home() {
         aria-hidden="true"
       />
 
-      {/* ================= HEADER ================= */}
+      {isMobile ? (
+        <>
+          {/* ================= HEADER ================= */}
 
-      <motion.header
-        className={`site-header ${scrolled ? "scrolled" : ""}`}
-        initial={{ y: -80, opacity: 0 }}
-        animate={ready ? { y: 0, opacity: 1 } : { y: -80, opacity: 0 }}
-        transition={{ duration: 0.8, ease: EASE }}
-      >
-        <div className="vx-navbar">
-          <a href="#home" className="vx-logo" aria-label={`${BRAND} home`}>
-            <img src="/logo.png" alt={`${BRAND} logo`} />
-          </a>
+          <motion.header
+            className={`site-header ${scrolled ? "scrolled" : ""}`}
+            initial={{
+              y: -80,
+              opacity: 0,
+            }}
+            animate={ready ? { y: 0, opacity: 1 } : { y: -80, opacity: 0 }}
+            transition={{
+              duration: 0.6,
+              ease: EASE,
+            }}
+          >
+            <div className="container navbar">
+              <motion.a
+                href="#home"
+                aria-label={`${BRAND} home`}
+                onClick={closeMenu}
+                {...press}
+              >
+                <img
+                  src="/logo.png"
+                  alt={`${BRAND} logo`}
+                  className="header-logo"
+                />
+              </motion.a>
 
-          <nav className="vx-nav" aria-label="Main navigation">
-            {NAV.map(([label, href]) => (
-              <NavItem key={label} href={href}>
-                {label}
-              </NavItem>
-            ))}
-          </nav>
+              <button
+                type="button"
+                className={`menu-toggle ${menuOpen ? "active" : ""}`}
+                aria-label={
+                  menuOpen ? "Close navigation menu" : "Open navigation menu"
+                }
+                aria-expanded={menuOpen}
+                aria-controls="main-navigation"
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                <span />
+                <span />
+                <span />
+              </button>
 
-          <div className="vx-nav-end">
-            <Link to="/login" className="vx-login">
-              Log in
-            </Link>
+              <nav
+                id="main-navigation"
+                className={`main-navigation ${menuOpen ? "active" : ""}`}
+                aria-label="Main navigation"
+              >
+                {MOBILE_NAV.map(([label, href]) =>
+                  href.startsWith("#") ? (
+                    <motion.a
+                      key={label}
+                      href={href}
+                      onClick={closeMenu}
+                      whileHover={{ y: -2 }}
+                    >
+                      {label}
+                    </motion.a>
+                  ) : (
+                    <MotionLink
+                      key={label}
+                      to={href}
+                      onClick={closeMenu}
+                      whileHover={{ y: -2 }}
+                    >
+                      {label}
+                    </MotionLink>
+                  ),
+                )}
 
-            <Link to="/signup" className="vx-talk">
-              <span>Get Started</span>
-              <LuArrowUpRight aria-hidden="true" />
-            </Link>
-
-            <button
-              type="button"
-              className={`vx-burger ${menuOpen ? "active" : ""}`}
-              aria-label={
-                menuOpen ? "Close navigation menu" : "Open navigation menu"
-              }
-              aria-expanded={menuOpen}
-              aria-controls="mobile-drawer"
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <span />
-              <span />
-            </button>
-          </div>
-        </div>
-      </motion.header>
-
-      {/* ================= MOBILE DRAWER ================= */}
-
-      <AnimatePresence>
-        {menuOpen && (
-          <>
-            <motion.div
-              className="vx-scrim"
-              onClick={closeMenu}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-            />
-
-            <motion.nav
-              id="mobile-drawer"
-              ref={drawerRef}
-              className="vx-drawer"
-              aria-label="Mobile navigation"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.55, ease: EASE }}
-            >
-              {NAV.map(([label, href]) => (
-                <NavItem key={label} href={href} onClick={closeMenu}>
-                  {label}
-                </NavItem>
-              ))}
-
-              <div className="vx-drawer-actions">
-                <Link to="/login" className="vx-btn vx-btn-ghost">
+                <MotionLink
+                  to="/login"
+                  className="btn btn-outline"
+                  onClick={closeMenu}
+                  {...press}
+                >
                   Log in
-                </Link>
-                <Link to="/signup" className="vx-btn vx-btn-dark">
+                </MotionLink>
+
+                <MotionLink
+                  to="/signup"
+                  className="btn btn-primary"
+                  onClick={closeMenu}
+                  {...press}
+                >
                   Get started
-                </Link>
-              </div>
-            </motion.nav>
-          </>
-        )}
-      </AnimatePresence>
+                </MotionLink>
+              </nav>
+            </div>
+          </motion.header>
 
-      {/* ================= HERO ================= */}
+          {/* ================= HERO ================= */}
 
-      <section
-        id="home"
-        ref={heroRef}
-        className="hero"
-        aria-labelledby="hero-title"
-        onPointerMove={moveCursor}
-        onPointerLeave={() => setCursorOn(false)}
-      >
-        <motion.div
-          className="hero-media"
-          style={{ y: mediaY }}
-          aria-hidden="true"
-        >
-          {!videoFailed && (
+          <section id="home" className="hero">
             <video
-              ref={videoRef}
+              key="mobile-video"
               className="hero-video"
-              src={HERO_VIDEO}
-              autoPlay={!reducedMotion}
+              autoPlay
               muted
               loop
               playsInline
               preload="auto"
-              tabIndex={-1}
-              onPlay={() => setVideoPlaying(true)}
-              onPause={() => setVideoPlaying(false)}
-              onLoadedMetadata={(event) => {
-                event.currentTarget.playbackRate = HERO_VIDEO_SPEED;
-              }}
-              onError={() => setVideoFailed(true)}
-            />
-          )}
-        </motion.div>
-
-        <div className="hero-shade" aria-hidden="true" />
-        <div className="hero-grain" aria-hidden="true" />
-
-        <motion.div
-          className="hero-content"
-          variants={heroGroup}
-          initial="hidden"
-          animate={ready ? "visible" : "hidden"}
-        >
-          <motion.p className="hero-eyebrow" variants={heroItem}>
-            • Innovation • Creativity • Excellence
-          </motion.p>
-
-          <motion.h1
-            id="hero-title"
-            className="hero-title"
-            variants={heroGroup}
-          >
-            <span className="hero-mask">
-              <motion.span className="hero-line-sans" variants={heroLine}>
-                We Create
-              </motion.span>
-            </span>{" "}
-            <span className="hero-mask">
-              <motion.span className="hero-line-serif" variants={heroLine}>
-                What's Next.
-              </motion.span>
-            </span>
-          </motion.h1>
-
-          <motion.p className="hero-text" variants={heroItem}>
-            Turning bold ideas into extraordinary experiences. We combine
-            creativity, strategy, and innovation to build meaningful connections
-            and create lasting impact.
-          </motion.p>
-
-          <motion.div className="hero-actions" variants={heroItem}>
-            <Magnetic>
-              <button
-                type="button"
-                className="vx-btn vx-btn-dark"
-                onClick={() => navigate("/signup")}
-              >
-                Create Free Profile
-                <LuArrowUpRight aria-hidden="true" />
-              </button>
-            </Magnetic>
-
-            <Magnetic>
-              <a href="#aiTools" className="vx-btn vx-btn-ghost">
-                Discover More
-              </a>
-            </Magnetic>
-          </motion.div>
-        </motion.div>
-
-        <div className="hero-controls">
-          <a href="#aiTools" className="hero-scroll">
-            Scroll <LuArrowDown aria-hidden="true" />
-          </a>
-
-          {!videoFailed && (
-            <button
-              type="button"
-              onClick={() => setUserPaused(videoPlaying)}
-              aria-label={
-                videoPlaying
-                  ? "Pause background video"
-                  : "Play background video"
-              }
             >
-              {videoPlaying ? (
-                <LuPause aria-hidden="true" />
-              ) : (
-                <LuPlay aria-hidden="true" />
-              )}
-            </button>
-          )}
-        </div>
+              <source src={MOBILE_VIDEO} type="video/mp4" />
+              Your browser does not support the video tag.
+            </video>
 
-        <motion.span
-          className={`vx-cursor ${cursorOn ? "show" : ""}`}
-          style={{ x: ringX, y: ringY }}
-          aria-hidden="true"
-        />
-      </section>
+            <div className="container hero-grid">
+              <div className="hero-actions">
+                <button
+                  type="button"
+                  className="hero-btn"
+                  onClick={() => navigate("/signup")}
+                >
+                  Create free profile ➜
+                </button>
+              </div>
+            </div>
+          </section>
+        </>
+      ) : (
+        <>
+          {/* ================= HEADER ================= */}
+
+          <motion.header
+            className={`site-header ${scrolled ? "scrolled" : ""}`}
+            initial={{ y: -80, opacity: 0 }}
+            animate={ready ? { y: 0, opacity: 1 } : { y: -80, opacity: 0 }}
+            transition={{ duration: 0.8, ease: EASE }}
+          >
+            <div className="vx-navbar">
+              <a href="#home" className="vx-logo" aria-label={`${BRAND} home`}>
+                <img src="/logo.png" alt={`${BRAND} logo`} />
+              </a>
+
+              <nav className="vx-nav" aria-label="Main navigation">
+                {NAV.map(([label, href]) => (
+                  <NavItem key={label} href={href}>
+                    {label}
+                  </NavItem>
+                ))}
+              </nav>
+
+              <div className="vx-nav-end">
+                <Link to="/login" className="vx-login">
+                  Log in
+                </Link>
+
+                <Link to="/signup" className="vx-talk">
+                  <span>Get Started</span>
+                  <LuArrowUpRight aria-hidden="true" />
+                </Link>
+
+                <button
+                  type="button"
+                  className={`vx-burger ${menuOpen ? "active" : ""}`}
+                  aria-label={
+                    menuOpen ? "Close navigation menu" : "Open navigation menu"
+                  }
+                  aria-expanded={menuOpen}
+                  aria-controls="mobile-drawer"
+                  onClick={() => setMenuOpen((open) => !open)}
+                >
+                  <span />
+                  <span />
+                </button>
+              </div>
+            </div>
+          </motion.header>
+
+          {/* ================= MOBILE DRAWER ================= */}
+
+          <AnimatePresence>
+            {menuOpen && (
+              <>
+                <motion.div
+                  className="vx-scrim"
+                  onClick={closeMenu}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                />
+
+                <motion.nav
+                  id="mobile-drawer"
+                  ref={drawerRef}
+                  className="vx-drawer"
+                  aria-label="Mobile navigation"
+                  initial={{ x: "100%" }}
+                  animate={{ x: 0 }}
+                  exit={{ x: "100%" }}
+                  transition={{ duration: 0.55, ease: EASE }}
+                >
+                  {NAV.map(([label, href]) => (
+                    <NavItem key={label} href={href} onClick={closeMenu}>
+                      {label}
+                    </NavItem>
+                  ))}
+
+                  <div className="vx-drawer-actions">
+                    <Link to="/login" className="vx-btn vx-btn-ghost">
+                      Log in
+                    </Link>
+                    <Link to="/signup" className="vx-btn vx-btn-dark">
+                      Get started
+                    </Link>
+                  </div>
+                </motion.nav>
+              </>
+            )}
+          </AnimatePresence>
+
+          {/* ================= HERO ================= */}
+
+          <section
+            id="home"
+            ref={heroRef}
+            className="hero"
+            aria-labelledby="hero-title"
+            onPointerMove={moveCursor}
+            onPointerLeave={() => setCursorOn(false)}
+          >
+            <motion.div
+              className="hero-media"
+              style={{ y: mediaY }}
+              aria-hidden="true"
+            >
+              {!videoFailed && (
+                <video
+                  ref={videoRef}
+                  className="hero-video"
+                  src={HERO_VIDEO}
+                  autoPlay={!reducedMotion}
+                  muted
+                  loop
+                  playsInline
+                  preload="auto"
+                  tabIndex={-1}
+                  onPlay={() => setVideoPlaying(true)}
+                  onPause={() => setVideoPlaying(false)}
+                  onLoadedMetadata={(event) => {
+                    event.currentTarget.playbackRate = HERO_VIDEO_SPEED;
+                  }}
+                  onError={() => setVideoFailed(true)}
+                />
+              )}
+            </motion.div>
+
+            <div className="hero-shade" aria-hidden="true" />
+            <div className="hero-grain" aria-hidden="true" />
+
+            <motion.div
+              className="hero-content"
+              variants={heroGroup}
+              initial="hidden"
+              animate={ready ? "visible" : "hidden"}
+            >
+              <motion.p className="hero-eyebrow" variants={heroItem}>
+                • Innovation • Creativity • Excellence
+              </motion.p>
+
+              <motion.h1
+                id="hero-title"
+                className="hero-title"
+                variants={heroGroup}
+              >
+                <span className="hero-mask">
+                  <motion.span className="hero-line-sans" variants={heroLine}>
+                    We Create
+                  </motion.span>
+                </span>{" "}
+                <span className="hero-mask">
+                  <motion.span className="hero-line-serif" variants={heroLine}>
+                    What's Next.
+                  </motion.span>
+                </span>
+              </motion.h1>
+
+              <motion.p className="hero-text" variants={heroItem}>
+                Turning bold ideas into extraordinary experiences. We combine
+                creativity, strategy, and innovation to build meaningful
+                connections and create lasting impact.
+              </motion.p>
+
+              <motion.div className="hero-actions" variants={heroItem}>
+                <Magnetic>
+                  <button
+                    type="button"
+                    className="vx-btn vx-btn-dark"
+                    onClick={() => navigate("/signup")}
+                  >
+                    Create Free Profile
+                    <LuArrowUpRight aria-hidden="true" />
+                  </button>
+                </Magnetic>
+
+                <Magnetic>
+                  <a href="#aiTools" className="vx-btn vx-btn-ghost">
+                    Discover More
+                  </a>
+                </Magnetic>
+              </motion.div>
+            </motion.div>
+
+            <div className="hero-controls">
+              <a href="#aiTools" className="hero-scroll">
+                Scroll <LuArrowDown aria-hidden="true" />
+              </a>
+
+              {!videoFailed && (
+                <button
+                  type="button"
+                  onClick={() => setUserPaused(videoPlaying)}
+                  aria-label={
+                    videoPlaying
+                      ? "Pause background video"
+                      : "Play background video"
+                  }
+                >
+                  {videoPlaying ? (
+                    <LuPause aria-hidden="true" />
+                  ) : (
+                    <LuPlay aria-hidden="true" />
+                  )}
+                </button>
+              )}
+            </div>
+
+            <motion.span
+              className={`vx-cursor ${cursorOn ? "show" : ""}`}
+              style={{ x: ringX, y: ringY }}
+              aria-hidden="true"
+            />
+          </section>
+        </>
+      )}
 
       {/* ================= AI TOOLS / FEATURES ================= */}
 
