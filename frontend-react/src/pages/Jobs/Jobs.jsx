@@ -140,6 +140,8 @@ export default function Jobs() {
                   </p>
                 </div>{" "}
                 <select className="sort-select" id="sortSelect" aria-label="Sort jobs">
+                  <option value="match">Best match for you</option>
+
                   <option value="recommended">Default order</option>
 
                   <option value="recent">Most recent</option>

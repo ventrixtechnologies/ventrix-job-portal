@@ -5,6 +5,7 @@ import { fillCompanyLogo } from "../../companyLogo.js";
 import { API_ORIGIN } from "../../config.js";
 import { getUserRole } from "../../auth.js";
 import { attachSuggest } from "../../suggest/attachSuggest.js";
+import { calculateJobMatch } from "../../jobMatch.js";
 import {
   LOCATION_SUGGESTIONS,
   JOB_TITLE_SUGGESTIONS,
@@ -38,6 +39,31 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
     let allJobs = [];
     let savedJobIds = new Set();
+
+    // Job seekers see an AI match score on each job and can sort by it.
+    const isSeeker = Boolean(token) && getUserRole() === "JOB_SEEKER";
+    let profile = null;
+    let profileRequest = null;
+    const matchScores = new Map();
+    const defaultSort = isSeeker ? "match" : "recommended";
+
+    if (!isSeeker) sortSelect.querySelector('option[value="match"]')?.remove();
+    sortSelect.value = defaultSort;
+
+    function loadProfile() {
+      if (!isSeeker) return Promise.resolve();
+      profileRequest ||= apiRequest("/profile/me")
+        .then(data => { profile = data.profile || {}; })
+        .catch(() => { profile = null; });
+      return profileRequest;
+    }
+
+    function matchOf(job) {
+      if (!profile) return null;
+      const id = String(job.id);
+      if (!matchScores.has(id)) matchScores.set(id, calculateJobMatch(job, profile).score);
+      return matchScores.get(id);
+    }
 
     function escapeHTML(value) {
       return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -139,7 +165,9 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
           && (!selectedWork.length || selectedWork.some(value => workMode.includes(value)));
       });
 
-      if (sortSelect.value === "recent") {
+      if (sortSelect.value === "match" && profile) {
+        filtered.sort((a, b) => (matchOf(b) - matchOf(a)) || (new Date(b.createdAt || 0) - new Date(a.createdAt || 0)));
+      } else if (sortSelect.value === "recent") {
         filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
       } else if (sortSelect.value === "salary") {
         filtered.sort((a, b) => Number(b.salaryMax ?? b.salaryMin ?? 0) - Number(a.salaryMax ?? a.salaryMin ?? 0));
@@ -175,6 +203,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
         const workMode = formatWorkMode(job.workMode);
         const id = String(job.id);
         const isSaved = savedJobIds.has(id);
+        const score = matchOf(job);
 
         card.innerHTML = `
           <div class="job-card-top">
@@ -191,6 +220,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
             <span>⌖ ${escapeHTML(location)}</span>
             <span>◷ ${escapeHTML(type)}</span>
             <span>Posted ${escapeHTML(formatDate(job.createdAt))}</span>
+            ${score == null ? "" : `<span class="match-badge match-${score >= 70 ? "high" : score >= 40 ? "mid" : "low"}">✦ ${score}% match</span>`}
           </div>
           <div class="job-card-bottom">
             <div><span class="salary">${escapeHTML(formatSalary(job))}</span>
@@ -216,7 +246,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       resultsCount.textContent = "Loading opportunities...";
 
       try {
-        await loadSavedJobs();
+        await Promise.all([loadSavedJobs(), loadProfile()]);
         // Search on the server too, so jobs beyond the latest 50 are found.
         const params = new URLSearchParams({ limit: "50" });
         const keyword = keywordInput.value.trim();
@@ -295,7 +325,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       keywordInput.value = "";
       locationInput.value = "";
       document.querySelectorAll("input[data-filter]").forEach(input => { input.checked = false; });
-      sortSelect.value = "recommended";
+      sortSelect.value = defaultSort;
       if (lastSearch !== "|") { lastSearch = "|"; loadJobs(); } else applyFilters();
     });
 
@@ -309,6 +339,9 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     const startParams = new URLSearchParams(window.location.search);
     if (startParams.get("q")) keywordInput.value = startParams.get("q");
     if (startParams.get("location")) locationInput.value = startParams.get("location");
+    if (startParams.get("sort") && sortSelect.querySelector(`option[value="${CSS.escape(startParams.get("sort"))}"]`)) {
+      sortSelect.value = startParams.get("sort");
+    }
     lastSearch = currentSearch();
     loadJobs();
   

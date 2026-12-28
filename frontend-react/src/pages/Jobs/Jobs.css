@@ -63,3 +63,7 @@
     @media(max-width:850px){.jobs-layout{grid-template-columns:1fr}.filters-card{display:none;position:static}.filters-card.show{display:block}.mobile-filter-button{display:block}.search-form{grid-template-columns:1fr}.search-field{border-right:0;border-bottom:1px solid var(--border)}.search-button{min-height:45px}}
     @media(max-width:650px){.container{padding-left:18px;padding-right:18px}.header-link{display:none}.jobs-hero{padding-top:42px}.results-heading{align-items:flex-start;flex-direction:column;gap:12px}.job-card-bottom{align-items:flex-start;flex-direction:column}.view-job-button{width:100%;text-align:center}.site-header .container{padding-left:18px;padding-right:18px}.site-header .logo-image{height:56px;max-width:140px;margin:-6px 0 -6px -4px}.header-actions{gap:8px}.profile-icon{width:36px;height:36px}}
   
+.match-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-weight:700;font-variant-numeric:tabular-nums slashed-zero;white-space:nowrap}
+.job-details .match-badge.match-high{background:#ecfdf3;color:#067647}
+.job-details .match-badge.match-mid{background:#eef3ff;color:#1d4ed8}
+.job-details .match-badge.match-low{background:#fff7ed;color:#b54708}

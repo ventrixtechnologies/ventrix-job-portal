@@ -470,7 +470,7 @@ export default function Dashboard() {
                 </motion.a>
 
                 <motion.a
-                  href="/jobs"
+                  href="/jobs?sort=match"
                   className="ai-tool-card"
                   variants={cardVariants}
                   {...hoverEffect}
