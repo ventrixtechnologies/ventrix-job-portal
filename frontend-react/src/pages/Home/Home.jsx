@@ -37,7 +37,8 @@ const NAV = [
   // ["About", "#about"],
 ];
 
-const FEATURES = ["/j1.jpeg", "/j2.jpeg", "/j3.jpeg", "/j4.jpeg", "/j5.jpeg"];
+// Photos for the feature cards on phones (the text is real text, from TOOLS).
+const FEATURE_PHOTOS = ["/feature-1.jpg", "/feature-2.jpg", "/feature-3.jpg", "/feature-4.jpg", "/feature-5.jpg"];
 
 //const ABOUT_IMAGES = ["/a1.jpeg", "/a2.jpeg", "/a3.jpeg", "/a4.jpeg"];
 
@@ -1333,21 +1334,30 @@ export default function Home() {
               whileInView="visible"
               viewport={{ once: true, amount: 0.15 }}
             >
-              {FEATURES.map((src, index) => (
-                <motion.img
-                  key={src}
-                  src={src}
-                  alt={`VentrixCarros feature ${index + 1}`}
-                  className="feature-image"
-                  loading="lazy"
+              {TOOLS.map(({ id, icon: Icon, title, headline, text }, index) => (
+                <motion.article
+                  key={id}
+                  className="feature-card"
                   variants={featureCard}
                   style={{ transformPerspective: 900 }}
-                  whileHover={{
-                    y: -10,
-                    scale: 1.04,
-                    transition: { type: "spring", stiffness: 300, damping: 18 },
-                  }}
-                />
+                >
+                  <img
+                    src={FEATURE_PHOTOS[index]}
+                    alt=""
+                    className="feature-photo"
+                    loading="lazy"
+                    width="896"
+                    height="560"
+                  />
+                  <div className="feature-body">
+                    <p className="feature-title">
+                      <Icon size={16} strokeWidth={2.2} aria-hidden="true" />
+                      {title}
+                    </p>
+                    <h3>{headline}</h3>
+                    <p className="feature-text">{text}</p>
+                  </div>
+                </motion.article>
               ))}
             </motion.div>
           </div>
