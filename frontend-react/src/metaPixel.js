@@ -1,19 +1,20 @@
-// Meta (Facebook) Pixel. Set VITE_META_PIXEL_ID to turn it on; with no ID nothing loads.
+// Meta (Facebook) Pixel, ID 1731566391709436.
+// index.html loads Meta's base code and sends the first PageView, so the
+// pixel works from the very first paint. This module sends a PageView on every
+// in-app page change and the standard events (Search, SubmitApplication, ...).
 // Only standard events are sent, never names, emails, phone numbers or resume data.
-const PIXEL_ID = String(import.meta.env.VITE_META_PIXEL_ID || "").trim();
+const PIXEL_ID = String(import.meta.env.VITE_META_PIXEL_ID || "1731566391709436").trim();
 
 let started = false;
-let lastPath = "";
+// index.html already counted the page the visitor landed on.
+let lastPath = typeof window === "undefined" ? "" : window.location.pathname;
 
 function start() {
-  if (started || !PIXEL_ID || typeof window === "undefined") return started;
-  if (!/^\d{6,20}$/.test(PIXEL_ID)) {
-    console.warn("VITE_META_PIXEL_ID should be the numeric Pixel ID from Meta Events Manager.");
-    return false;
-  }
+  if (started || typeof window === "undefined") return started;
 
-  /* Meta's base code, adapted to a module. */
+  /* Fallback if the base code in index.html is missing. */
   if (!window.fbq) {
+    if (!/^\d{6,20}$/.test(PIXEL_ID)) return false;
     const fbq = function (...args) {
       if (fbq.callMethod) fbq.callMethod(...args);
       else fbq.queue.push(args);
@@ -29,9 +30,10 @@ function start() {
     script.async = true;
     script.src = "https://connect.facebook.net/en_US/fbevents.js";
     document.head.appendChild(script);
+    window.fbq("init", PIXEL_ID);
+    window.fbq("track", "PageView");
   }
 
-  window.fbq("init", PIXEL_ID);
   started = true;
   return true;
 }
