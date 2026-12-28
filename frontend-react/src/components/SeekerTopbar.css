@@ -95,7 +95,7 @@
     width: 40px;
     height: 40px;
     overflow: hidden;
-    border-radius: 13px;
+    border-radius: 50%;
     background: linear-gradient(135deg, #2563eb, #7c3aed);
     box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
     color: #fff;
