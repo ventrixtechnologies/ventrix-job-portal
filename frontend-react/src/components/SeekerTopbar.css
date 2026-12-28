@@ -1,0 +1,153 @@
+/* Desktop top bar on job seeker pages, matching the dashboard header. */
+.seeker-topbar {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  html[data-seeker-sidebar] body {
+    padding-top: 76px;
+  }
+
+  /* Each page's own header is replaced by the shared one on desktop. */
+  html[data-seeker-sidebar] body .site-header:not(.seeker-topbar),
+  html[data-seeker-sidebar] body header.topbar {
+    display: none !important;
+  }
+
+  .seeker-topbar {
+    position: fixed;
+    top: 0;
+    left: var(--seeker-sidebar-width, 240px);
+    right: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    height: 76px;
+    padding: 0 28px;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
+    font-family: Inter, system-ui, sans-serif;
+    box-sizing: border-box;
+  }
+
+  .seeker-topbar * {
+    box-sizing: border-box;
+  }
+
+  .seeker-topbar-logo img {
+    display: block;
+    width: 85px;
+    height: 45px;
+    object-fit: contain;
+  }
+
+  .seeker-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+  }
+
+  .seeker-topbar-bell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    color: #0f172a;
+    font-size: 20px;
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .seeker-topbar-bell:hover {
+    color: #2563eb;
+    background: #eff6ff;
+    border-color: #bfdbfe;
+  }
+
+  .seeker-topbar-bell .notification-count-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+  }
+
+  .seeker-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .seeker-topbar-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    overflow: hidden;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    box-shadow: 0 5px 12px rgba(37, 99, 235, 0.2);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 750;
+  }
+
+  .seeker-topbar-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .seeker-topbar-name {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    line-height: 1.2;
+  }
+
+  .seeker-topbar-name strong {
+    max-width: 220px;
+    overflow: hidden;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 750;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .seeker-topbar-name small {
+    color: #64748b;
+    font-size: 11px;
+  }
+
+  .seeker-topbar-logout {
+    padding: 10px 15px;
+    border: 1px solid #fee2e2;
+    border-radius: 10px;
+    background: #fff7f7;
+    color: #dc2626;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .seeker-topbar-logout:hover {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+}

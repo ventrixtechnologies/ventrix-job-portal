@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { getToken, getUserRole } from "../auth.js";
 import "./SeekerSidebar.css";
+import SeekerTopbar from "./SeekerTopbar.jsx";
 
 // The job seeker menu. The dashboard uses this same list, so the order is the
 // same on every page.
@@ -78,6 +79,8 @@ export default function SeekerSidebar() {
 
   return (
     <>
+      <SeekerTopbar />
+
       <button
         type="button"
         className="seeker-sidebar-toggle"
