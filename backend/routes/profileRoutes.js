@@ -444,6 +444,42 @@ router.delete("/resume", async (req, res) => {
   }
 });
 
+// DELETE /api/v1/profile/photo (back to initials)
+router.delete("/photo", async (req, res) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const existing = await prisma.profile.findUnique({
+      where: { userId: req.auth.userId },
+      select: { profilePicture: true }
+    });
+
+    if (existing?.profilePicture) {
+      await prisma.profile.update({
+        where: { userId: req.auth.userId },
+        data: { profilePicture: null }
+      });
+
+      const oldPhoto = existing.profilePicture;
+      if (oldPhoto.startsWith("/uploads/profile-photos/")) {
+        const oldPath = path.join(uploadDirectory, path.basename(oldPhoto));
+        fs.unlink(oldPath, () => {});
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile photo removed.",
+      profilePicture: null
+    });
+  } catch (error) {
+    console.error("Profile photo removal failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to remove your profile photo right now."
+    });
+  }
+});
+
 // PUT /api/v1/profile/me
 router.put("/me", async (req, res) => {
   try {

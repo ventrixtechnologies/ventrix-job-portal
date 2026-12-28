@@ -568,3 +568,31 @@
     flex: 1 1 0;
   }
 }
+
+/* Remove profile photo */
+.avatar-remove {
+  display: block;
+  margin: -6px auto 14px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #b42318;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.avatar-remove[hidden] {
+  display: none;
+}
+
+.avatar-remove:hover {
+  background: #fef3f2;
+}
+
+.avatar-remove:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

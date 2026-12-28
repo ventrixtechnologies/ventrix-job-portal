@@ -56,6 +56,16 @@ export default function SeekerTopbar() {
     };
   }, []);
 
+  // My profile tells the bar when the photo is changed or removed.
+  useEffect(() => {
+    const onPhoto = (event) => {
+      setPhoto(photoUrl(event.detail || ""));
+      setPhotoFailed(false);
+    };
+    window.addEventListener("ventrix:profile-photo", onPhoto);
+    return () => window.removeEventListener("ventrix:profile-photo", onPhoto);
+  }, []);
+
   function logout() {
     clearSession();
     for (const key of ["isLoggedIn", "userName", "userEmail", "userRole", "profileFullName"]) {

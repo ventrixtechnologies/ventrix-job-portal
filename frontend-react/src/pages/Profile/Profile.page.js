@@ -156,6 +156,8 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
   function renderAvatar(name) {
     profileAvatar.replaceChildren();
+    const removeButton = document.getElementById("avatarRemove");
+    if (removeButton) removeButton.hidden = !savedPhotoUrl;
 
     const photo = avatarDataUrl || getPhotoUrl(savedPhotoUrl);
 
@@ -165,7 +167,6 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       image.alt = "Profile photo";
 
       image.onerror = () => {
-        savedPhotoUrl = "";
         avatarDataUrl = "";
         profileAvatar.textContent = initials(name);
       };
@@ -604,6 +605,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     avatarDataUrl = "";
 
     renderAvatar(getField("fullName"));
+    window.dispatchEvent(new CustomEvent("ventrix:profile-photo", { detail: photoPath }));
 
     showMessage(
       "Profile photo uploaded and saved successfully.",
@@ -636,6 +638,46 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     } finally {
       avatarEdit.disabled = false;
       avatarInput.value = "";
+    }
+  });
+
+  // Remove the photo and go back to initials.
+  const avatarRemove = document.getElementById("avatarRemove");
+  let confirmRemove = false;
+
+  avatarRemove.addEventListener("click", async () => {
+    if (!confirmRemove) {
+      confirmRemove = true;
+      avatarRemove.textContent = "Click again to remove";
+      setTimeout(() => {
+        confirmRemove = false;
+        avatarRemove.textContent = "Remove photo";
+      }, 4000);
+      return;
+    }
+    confirmRemove = false;
+    avatarRemove.disabled = true;
+    try {
+      const token = getToken();
+      if (!token) throw new Error("Your login session was not found. Please log in again.");
+      const response = await fetch(API + "/profile/photo", {
+        method: "DELETE",
+        headers: { Accept: "application/json", Authorization: "Bearer " + token }
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to remove profile photo.");
+      }
+      savedPhotoUrl = "";
+      avatarDataUrl = "";
+      renderAvatar(getField("fullName"));
+      window.dispatchEvent(new CustomEvent("ventrix:profile-photo", { detail: "" }));
+      showMessage("Profile photo removed.", "success");
+    } catch (error) {
+      showMessage(error.message, "error");
+    } finally {
+      avatarRemove.disabled = false;
+      avatarRemove.textContent = "Remove photo";
     }
   });
 

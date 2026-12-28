@@ -56,6 +56,9 @@ export default function Profile() {
               </button>{" "}
               <input type="file" id="avatarInput" accept="image/jpeg,image/png,image/webp" hidden />{" "}
             </div>{" "}
+            <button type="button" className="avatar-remove" id="avatarRemove" hidden>
+              Remove photo
+            </button>
             <h2 id="summaryName">Your Name</h2> <p id="summaryRole">Role not added</p>{" "}
             <p className="profile-location" id="summaryLocation">
               {" "}
