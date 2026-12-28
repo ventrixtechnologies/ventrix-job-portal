@@ -3,9 +3,15 @@ import { trackEvent } from "../../metaPixel.js";
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
 
-import { takeRedirect } from "../../auth.js";
+import { takeRedirect, hasActiveSession, dashboardPath } from "../../auth.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
+
+  // Already logged in: go to the dashboard instead of creating another account.
+  if (hasActiveSession()) {
+    navigate.replace(dashboardPath());
+    return;
+  }
 
 
     // Backend base URL. The Express server should be running on port 5000.

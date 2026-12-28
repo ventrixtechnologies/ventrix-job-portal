@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 
 import { usePage } from "../../hooks/usePage.js";
+import { hasActiveSession, dashboardPath } from "../../auth.js";
 import css from "./Home.css?inline";
 import setupPage from "./Home.page.js";
 
@@ -1002,6 +1003,11 @@ function SiteFooter() {
 }
 
 export default function Home() {
+  // Show "Go to dashboard" instead of "Log in" for someone who is still logged in.
+  const [loggedIn, setLoggedIn] = useState(false);
+  useEffect(() => {
+    setLoggedIn(hasActiveSession());
+  }, []);
   usePage({
     title: "VentrixCarros | Your AI Career Workspace",
     description:
@@ -1235,24 +1241,38 @@ export default function Home() {
               ),
             )}
 
-            <MotionLink
-              to="/login"
-              className="btn btn-outline"
-              onClick={closeMenu}
-              {...press}
-            >
-              Log in
-            </MotionLink>
+            {loggedIn ? (
+              <MotionLink
+                to={dashboardPath()}
+                className="btn btn-primary"
+                onClick={closeMenu}
+                {...press}
+              >
+                Go to dashboard
+                {!isMobile && <ArrowRight size={16} aria-hidden="true" />}
+              </MotionLink>
+            ) : (
+              <>
+                <MotionLink
+                  to="/login"
+                  className="btn btn-outline"
+                  onClick={closeMenu}
+                  {...press}
+                >
+                  Log in
+                </MotionLink>
 
-            <MotionLink
-              to="/signup"
-              className="btn btn-primary"
-              onClick={closeMenu}
-              {...press}
-            >
-              Get started
-              {!isMobile && <ArrowRight size={16} aria-hidden="true" />}
-            </MotionLink>
+                <MotionLink
+                  to="/signup"
+                  className="btn btn-primary"
+                  onClick={closeMenu}
+                  {...press}
+                >
+                  Get started
+                  {!isMobile && <ArrowRight size={16} aria-hidden="true" />}
+                </MotionLink>
+              </>
+            )}
           </nav>
         </div>
       </motion.header>

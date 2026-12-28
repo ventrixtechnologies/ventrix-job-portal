@@ -182,10 +182,10 @@ if (!response.ok || result.success === false) {
           <div>
             <h2>Recommended jobs</h2>
             <p class="muted-text">
-              Opportunities matched with your profile and skills.
+              Jobs that match your profile by 35% or more.
             </p>
           </div>
-          <a href="/jobs" class="view-link">Explore all jobs</a>
+          <a href="/jobs?sort=match" class="view-link">Explore all jobs</a>
         </div>
 
         <div id="recommendationList">
@@ -226,14 +226,27 @@ if (!response.ok || result.success === false) {
         return new Date(b.job.createdAt) - new Date(a.job.createdAt);
       });
 
-      const topJobs = recommendations.slice(0, 5);
+      // Only jobs that match at least this well are recommended.
+      const MIN_MATCH = 35;
+      const topJobs = recommendations.filter((item) => item.score >= MIN_MATCH).slice(0, 5);
 
       updateJobMatcherCard(recommendations, skills.length);
 
-     if (!topJobs.length) {
-  document.getElementById("liveRecommendations")?.remove();
-  return;
-}
+      if (!jobs.length) {
+        document.getElementById("liveRecommendations")?.remove();
+        return;
+      }
+
+      if (!topJobs.length) {
+        list.innerHTML = "";
+        const empty = document.createElement("p");
+        empty.className = "muted-text";
+        empty.innerHTML = skills.length
+          ? `No open jobs match your profile by ${MIN_MATCH}% or more yet. <a href="/profile">Add more skills</a> or <a href="/jobs?sort=match">see all jobs by match</a>.`
+          : `<a href="/profile">Add your skills</a> to get job recommendations.`;
+        list.appendChild(empty);
+        return;
+      }
 
       list.innerHTML = "";
 
@@ -455,14 +468,14 @@ if (!response.ok || result.success === false) {
         return;
       }
 
-      const strong = recommendations.filter((item) => item.score >= 50).length;
+      const strong = recommendations.filter((item) => item.score >= 35).length;
       setText("matchScore", best.score + "%");
       setText("matchRole", best.job.title || "Top match");
       setText(
         "matchCount",
         strong === 1
-          ? "1 strong matching opportunity"
-          : strong + " strong matching opportunities"
+          ? "1 job matches 35% or more"
+          : strong + " jobs match 35% or more"
       );
     }
 

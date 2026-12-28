@@ -2,9 +2,15 @@
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
 
-import { takeRedirect } from "../../auth.js";
+import { takeRedirect, hasActiveSession, dashboardPath, getUserRole } from "../../auth.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
+
+    // Already logged in (for example after reopening the site): skip the login form.
+    if (hasActiveSession()) {
+      navigate.replace(takeRedirect(getUserRole(), dashboardPath()));
+      return;
+    }
 
 
     const API_BASE_URL = API_ORIGIN + "/api/v1";
@@ -261,7 +267,8 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       try {
         const result = await apiRequest("/auth/verify-login-otp", {
           email: loginEmail,
-          otp
+          otp,
+          remember: rememberMe.checked
         });
 
         if (!result.token || !result.user) {

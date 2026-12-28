@@ -19,11 +19,50 @@ const JOB_SEEKER_PAGES = [
   "/job-details",
 ];
 
+// Seconds since 1970 when the login token stops working, or 0 if unknown.
+function tokenExpiry(token) {
+  try {
+    const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return Number(JSON.parse(atob(part)).exp) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function clearSession() {
+  for (const storage of [localStorage, sessionStorage]) {
+    storage.removeItem("ventrixToken");
+    storage.removeItem("ventrixUser");
+  }
+}
+
+// The saved login token. An expired token is removed, so the person is
+// simply logged out instead of seeing pages that fail to load.
 export function getToken() {
-  return (
+  const token =
     localStorage.getItem("ventrixToken") ||
-    sessionStorage.getItem("ventrixToken")
-  );
+    sessionStorage.getItem("ventrixToken");
+  if (!token) return token;
+  const expiry = tokenExpiry(token);
+  if (expiry && expiry * 1000 <= Date.now()) {
+    clearSession();
+    return null;
+  }
+  return token;
+}
+
+// True when someone is logged in with a role, so they can go straight to their dashboard.
+export function hasActiveSession() {
+  if (!getToken()) return false;
+  try {
+    const user = JSON.parse(
+      localStorage.getItem("ventrixUser") || sessionStorage.getItem("ventrixUser") || "{}"
+    );
+    return ["JOB_SEEKER", "COMPANY"].includes(String(user?.role || "").toUpperCase()) &&
+      !user?.needsRoleSelection;
+  } catch {
+    return false;
+  }
 }
 
 // Role of the logged-in account ("JOB_SEEKER", "COMPANY", ...), or "" if unknown.

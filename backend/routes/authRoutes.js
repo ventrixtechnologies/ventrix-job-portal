@@ -68,13 +68,14 @@ function hashOtp(email, otp) {
     .digest("hex");
 }
 
-function createToken(user) {
+// "Remember me" keeps people logged in for 30 days; otherwise one day.
+function createToken(user, { remember = true } = {}) {
   return jwt.sign(
     { role: user.role },
     process.env.JWT_SECRET,
     {
       subject: String(user.id),
-      expiresIn: "1d",
+      expiresIn: remember ? "30d" : "1d",
     }
   );
 }
@@ -654,7 +655,7 @@ router.post("/verify-login-otp", async (req, res) => {
     return res.json({
       success: true,
       message: "Login successful.",
-      token: createToken(user),
+      token: createToken(user, { remember: req.body?.remember !== false }),
       user: publicUser(user)
     });
 
