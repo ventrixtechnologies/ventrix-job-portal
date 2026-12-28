@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import css from "./Dashboard.css?inline";
 import setupPage from "./Dashboard.page.js";
+import { SEEKER_LINKS } from "../../components/SeekerSidebar.jsx";
 
 // =====================================
 // FRAMER MOTION VARIANTS
@@ -241,19 +242,12 @@ export default function Dashboard() {
           <p className="sidebar-label">Job seeker workspace</p>
 
           <nav className="sidebar-nav" aria-label="Dashboard navigation">
-            {[
-              { href: "/profile", icon: "♙", label: "My profile" },
-              { href: "/jobs", icon: "⌕", label: "Find jobs" },
-              { href: "#careerTools", icon: "✦", label: "AI career center" },
-              { href: "/applications", icon: "▤", label: "Applications" },
-              { href: "/saved-jobs", icon: "♡", label: "Saved jobs" },
-              { href: "/notifications", icon: "♧", label: "Notifications" },
-              { href: "#overview", icon: "▦", label: "Overview", active: true },
-              { href: "/settings", icon: "⚙", label: "Settings" },
-              { href: "/help", icon: "?", label: "Help center" },
-              { href: "/about", icon: "ⓘ", label: "About us" },
-              { href: "/contact", icon: "✉", label: "Contact us" },
-            ].map((item, index) => (
+            {SEEKER_LINKS.map((link) => ({
+              ...link,
+              // Links to the dashboard itself stay on this page.
+              href: link.href.startsWith("/dashboard") ? link.href.replace("/dashboard", "") || "#overview" : link.href,
+              active: link.href === "/dashboard",
+            })).map((item, index) => (
               <motion.a
                 key={item.label}
                 href={item.href}

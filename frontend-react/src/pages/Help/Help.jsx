@@ -229,6 +229,12 @@ export default function Help() {
                 {" "}
                 <h3>Contact support</h3>{" "}
                 <p>Our team can help with account access, job listings, applications, and platform issues.</p>{" "}
+                <p>
+                  <a className="submit-ticket-link" href="/support">
+                    Submit a support ticket
+                  </a>{" "}
+                  and follow our reply on your Support tickets page.
+                </p>{" "}
                 <div className="support-details">
                   {" "}
                   <p>

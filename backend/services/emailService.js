@@ -544,10 +544,92 @@ async function sendApplicationUpdateEmail({
   });
 }
 
+// ========================================
+// SUPPORT TICKET EMAILS
+// ========================================
+
+function ticketRows(ticket) {
+  return [
+    ["Ticket", ticket.ticketNumber],
+    ["Name", ticket.name],
+    ["Email", ticket.email],
+    ["Phone", ticket.phone || "—"],
+    ["Category", ticket.category],
+    ["Priority", ticket.priority],
+    ["Subject", ticket.subject]
+  ];
+}
+
+// Tells the admin a job seeker has submitted a ticket.
+async function sendSupportTicketAlertEmail(to, ticket) {
+  const rows = ticketRows(ticket);
+  const text = [
+    "A job seeker submitted a support ticket on VentrixCareerOS.",
+    "",
+    ...rows.map(([label, value]) => `${label}: ${value}`),
+    "",
+    "Message:",
+    ticket.description,
+    "",
+    "Reply from the admin panel: Job Portal > Support tickets."
+  ].join("\n");
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6">
+      <h2 style="margin:0 0 12px">New support ticket ${escapeHtml(ticket.ticketNumber)}</h2>
+      <table style="border-collapse:collapse;margin-bottom:16px">
+        ${rows.map(([label, value]) => `
+          <tr>
+            <td style="padding:4px 12px 4px 0;color:#667085;font-weight:bold">${escapeHtml(label)}</td>
+            <td style="padding:4px 0">${escapeHtml(value)}</td>
+          </tr>`).join("")}
+      </table>
+      <div style="padding:14px;border:1px solid #e4e7ec;border-radius:8px;white-space:pre-wrap">${escapeHtml(ticket.description)}</div>
+      <p style="color:#667085;font-size:13px">Reply from the admin panel under Job Portal &gt; Support tickets, or reply to this email to answer ${escapeHtml(ticket.name)} directly.</p>
+    </div>`;
+
+  return sendEmail({
+    to,
+    subject: `[VentrixCareerOS Support] ${ticket.ticketNumber}: ${ticket.subject}`,
+    text,
+    html,
+    replyTo: `${String(ticket.name).replace(/["<>\r\n]/g, "")} <${ticket.email}>`
+  });
+}
+
+// Confirms to the job seeker that their ticket was received.
+async function sendSupportTicketReceivedEmail(ticket) {
+  const text = [
+    `Hi ${ticket.name},`,
+    "",
+    `We have received your support ticket ${ticket.ticketNumber}: "${ticket.subject}".`,
+    "Our team will reply by email. You can also follow it under Support tickets on VentrixCareerOS.",
+    "",
+    "Ventrix Technologies"
+  ].join("\n");
+
+  const html = `
+    <div style="font-family:Arial,sans-serif;color:#111827;line-height:1.6;max-width:560px">
+      <p>Hi ${escapeHtml(ticket.name)},</p>
+      <p>We have received your support ticket <strong>${escapeHtml(ticket.ticketNumber)}</strong>: “${escapeHtml(ticket.subject)}”.</p>
+      <p>Our team will reply by email. You can also follow it under <strong>Support tickets</strong> on VentrixCareerOS.</p>
+      <p style="color:#667085">Ventrix Technologies</p>
+    </div>`;
+
+  return sendEmail({
+    to: ticket.email,
+    subject: `We received your ticket ${ticket.ticketNumber}`,
+    text,
+    html
+  });
+}
+
 module.exports = {
   sendContactEmail,
   sendOtpEmail,
   sendLoginAlertEmail,
   sendDailyJobDigestEmail,
-  sendApplicationUpdateEmail
+  sendApplicationUpdateEmail,
+  sendSupportTicketAlertEmail,
+  sendSupportTicketReceivedEmail
 };

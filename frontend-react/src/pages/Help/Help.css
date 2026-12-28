@@ -904,3 +904,10 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+    .submit-ticket-link {
+      color: var(--primary, #2563eb);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }

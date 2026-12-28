@@ -24,6 +24,7 @@ const ForgotPassword = lazy(
   () => import("./pages/ForgotPassword/ForgotPassword.jsx"),
 );
 const Help = lazy(() => import("./pages/Help/Help.jsx"));
+const Support = lazy(() => import("./pages/Support/Support.jsx"));
 const Home = lazy(() => import("./pages/Home/Home.jsx"));
 const Interview = lazy(() => import("./pages/Interview/Interview.jsx"));
 const Jobs = lazy(() => import("./pages/Jobs/Jobs.jsx"));
@@ -88,6 +89,7 @@ export default function App() {
         />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/help" element={<Help />} />
+        <Route path="/support" element={<Support />} />
         <Route path="/" element={<Home />} />
         <Route
           path="/interview"

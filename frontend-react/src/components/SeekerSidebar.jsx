@@ -3,9 +3,9 @@ import { useLocation } from "react-router-dom";
 import { getToken, getUserRole } from "../auth.js";
 import "./SeekerSidebar.css";
 
-// The same menu as the dashboard sidebar, so it stays visible on every page
-// a job seeker opens from it. The dashboard has its own copy.
-const LINKS = [
+// The job seeker menu. The dashboard uses this same list, so the order is the
+// same on every page.
+export const SEEKER_LINKS = [
   { href: "/dashboard", icon: "▦", label: "Dashboard" },
   { href: "/profile", icon: "♙", label: "My profile" },
   { href: "/jobs", icon: "⌕", label: "Find jobs" },
@@ -15,6 +15,7 @@ const LINKS = [
   { href: "/notifications", icon: "♧", label: "Notifications" },
   { href: "/settings", icon: "⚙", label: "Settings" },
   { href: "/help", icon: "?", label: "Help center" },
+  { href: "/support", icon: "⚑", label: "Support tickets" },
   { href: "/about", icon: "ⓘ", label: "About us" },
   { href: "/contact", icon: "✉", label: "Contact us" },
 ];
@@ -29,6 +30,7 @@ const PAGES = [
   "/notifications",
   "/settings",
   "/help",
+  "/support",
   "/about",
   "/contact",
   "/resume",
@@ -97,7 +99,7 @@ export default function SeekerSidebar() {
       >
         <p className="seeker-sidebar-label">Job seeker workspace</p>
         <nav className="seeker-sidebar-nav">
-          {LINKS.map((item) => (
+          {SEEKER_LINKS.map((item) => (
             <a
               key={item.label}
               href={item.href}

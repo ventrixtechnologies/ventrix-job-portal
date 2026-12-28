@@ -10,6 +10,7 @@ const JOB_SEEKER_PAGES = [
   "/saved-jobs",
   "/applications",
   "/notifications",
+  "/support",
   "/resume",
   "/interview",
   "/cover-letter",
