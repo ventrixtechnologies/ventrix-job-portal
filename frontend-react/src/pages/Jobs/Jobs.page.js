@@ -4,6 +4,12 @@ import { fillCompanyLogo } from "../../companyLogo.js";
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
 import { getUserRole } from "../../auth.js";
+import { attachSuggest } from "../../suggest/attachSuggest.js";
+import {
+  LOCATION_SUGGESTIONS,
+  JOB_TITLE_SUGGESTIONS,
+  SKILL_SUGGESTIONS
+} from "../../suggest/suggestions.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -24,6 +30,11 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     const retryButton = document.getElementById("retryButton");
     const mobileFilterButton = document.getElementById("mobileFilterButton");
     const filtersCard = document.getElementById("filtersCard");
+
+    // Suggestions while typing a job title, skill or place.
+    const searchNow = () => searchForm.requestSubmit();
+    attachSuggest(keywordInput, [...new Set([...JOB_TITLE_SUGGESTIONS, ...SKILL_SUGGESTIONS])], { onPick: searchNow });
+    attachSuggest(locationInput, LOCATION_SUGGESTIONS, { onPick: searchNow });
 
     let allJobs = [];
     let savedJobIds = new Set();

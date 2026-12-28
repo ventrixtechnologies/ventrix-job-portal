@@ -16,6 +16,14 @@ const RESUME_TYPES = {
   ".txt": ["text/plain"],
 };
 
+// When no file is attached, send the resume saved on My profile, if there is one.
+async function savedProfileResume(prisma, userId) {
+  const resume = await prisma.profileResume.findUnique({ where: { userId } });
+  return resume
+    ? { buffer: Buffer.from(resume.data), mimetype: resume.mimeType, originalname: resume.fileName, size: resume.size }
+    : undefined;
+}
+
 // Optional resume file for applications. Kept in memory and passed straight
 // to Ventrix Hire; the portal does not store it.
 const resumeUpload = multer({
@@ -162,7 +170,7 @@ router.post(
             job,
             user,
             profile: user?.profile,
-            resumeFile: req.file,
+            resumeFile: req.file || (await savedProfileResume(prisma, req.auth.userId)),
             consent: ["true", "on", true].includes(req.body?.communicationConsent)
           });
         } catch (error) {

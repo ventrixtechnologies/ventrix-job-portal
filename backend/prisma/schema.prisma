@@ -44,6 +44,7 @@ model User {
   updatedAt          DateTime @updatedAt
 
   profile          Profile?
+  profileResume    ProfileResume?
   oauthAccounts    OAuthAccount[]
   jobs             Job[]                @relation("CompanyJobs")
   savedJobs        SavedJob[]
@@ -88,6 +89,20 @@ model Profile {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// The job seeker's resume from My profile. Kept in the database, not in the
+// public uploads folder, so only its owner can download it and it survives redeploys.
+model ProfileResume {
+  id         String   @id @default(cuid())
+  userId     String   @unique
+  fileName   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(120)
+  size       Int
+  data       Bytes    @db.MediumBlob
+  uploadedAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -151,7 +166,7 @@ model Application {
   updatedAt   DateTime          @updatedAt
 
   // The matching application ID in Ventrix Hire, when the job came from Hire.
-  externalId String? @db.VarChar(64)
+  externalId       String? @db.VarChar(64)
   // The last Hire interview the job seeker was told about (id, status, date and time).
   hireInterviewKey String? @db.VarChar(100)
 

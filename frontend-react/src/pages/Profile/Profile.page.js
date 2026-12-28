@@ -2,6 +2,12 @@
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
 import { validateProfileFields, normalizeLink } from "./profileValidation.js";
+import { attachSuggest } from "../../suggest/attachSuggest.js";
+import {
+  LOCATION_SUGGESTIONS,
+  JOB_TITLE_SUGGESTIONS,
+  SKILL_SUGGESTIONS
+} from "../../suggest/suggestions.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -190,12 +196,15 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     renderSkills();
   }
 
+  // Skills just added from the resume, shown with a ring until the next change.
+  let newSkillKeys = new Set();
+
   function renderSkills() {
     skillsList.replaceChildren();
 
     skills.forEach((skill, index) => {
       const tag = document.createElement("span");
-      tag.className = "skill-tag";
+      tag.className = newSkillKeys.has(skill.toLowerCase()) ? "skill-tag is-new" : "skill-tag";
 
       const text = document.createElement("span");
       text.textContent = skill;
@@ -316,6 +325,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     );
 
     setSkills(profile.skills || []);
+    if ("resume" in profile) showResume(profile.resume || null);
 
     updateSummary();
     originalData = readFormData();
@@ -647,7 +657,165 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     }
   });
 
+  // Resume: upload, download and remove. Skills found in it are added to the profile.
+  const resumeFileInput = document.getElementById("resumeFileInput");
+  const resumeUploadButton = document.getElementById("resumeUploadButton");
+  const resumeDownloadButton = document.getElementById("resumeDownloadButton");
+  const resumeRemoveButton = document.getElementById("resumeRemoveButton");
+  const resumeName = document.getElementById("resumeName");
+  const resumeMeta = document.getElementById("resumeMeta");
+  const resumeStatus = document.getElementById("resumeStatus");
+  let currentResume = null;
+
+  function resumeNote(message, type = "success") {
+    resumeStatus.textContent = message;
+    resumeStatus.className = "resume-status " + (message ? type : "");
+  }
+
+  function fileSize(bytes) {
+    return bytes >= 1024 * 1024
+      ? (bytes / (1024 * 1024)).toFixed(1) + " MB"
+      : Math.max(1, Math.round(bytes / 1024)) + " KB";
+  }
+
+  function showResume(resume) {
+    currentResume = resume;
+    if (resume) {
+      resumeName.textContent = resume.fileName;
+      const date = new Date(resume.uploadedAt);
+      resumeMeta.textContent =
+        fileSize(resume.size) +
+        (isNaN(date) ? "" : " · Uploaded " + date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }));
+      resumeUploadButton.textContent = "Replace resume";
+    } else {
+      resumeName.textContent = "No resume uploaded yet";
+      resumeMeta.textContent = "PDF or Word (.docx), up to 5 MB";
+      resumeUploadButton.textContent = "Upload resume";
+    }
+    resumeDownloadButton.hidden = !resume;
+    resumeRemoveButton.hidden = !resume;
+  }
+
+  async function resumeRequest(method, body) {
+    const token = getToken();
+    if (!token) throw new Error("Your login session was not found. Please log in again.");
+    const response = await fetch(API + "/profile/resume", {
+      method,
+      headers: { Accept: "application/json", Authorization: "Bearer " + token },
+      body
+    });
+    if (method === "GET" && response.ok) return response;
+    let result = {};
+    try {
+      result = await response.json();
+    } catch {
+      result = {};
+    }
+    if (!response.ok || result.success === false) {
+      throw new Error(result.message || "Something went wrong. Please try again.");
+    }
+    return result;
+  }
+
+  async function uploadResume(file) {
+    const lower = file.name.toLowerCase();
+    if (!lower.endsWith(".pdf") && !lower.endsWith(".docx")) {
+      resumeNote("Please choose a PDF or Word (.docx) file.", "error");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      resumeNote("Resume must be smaller than 5 MB.", "error");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("resumeFile", file);
+    const result = await resumeRequest("POST", formData);
+
+    // Keep skills typed here but not saved yet, then add the saved ones.
+    const seen = new Set(skills.map(skill => skill.toLowerCase()));
+    const merged = [...skills];
+    for (const skill of result.skills || []) {
+      if (!seen.has(skill.toLowerCase())) {
+        seen.add(skill.toLowerCase());
+        merged.push(skill);
+      }
+    }
+    newSkillKeys = new Set((result.addedSkills || []).map(skill => skill.toLowerCase()));
+    setSkills(merged);
+    originalData = { ...originalData, skills: [...(result.skills || [])] };
+    showResume(result.resume);
+    const added = result.addedSkills || [];
+    resumeNote(
+      added.length
+        ? result.message + " " + added.slice(0, 12).join(", ") + (added.length > 12 ? " and more." : ".")
+        : result.message
+    );
+  }
+
+  resumeUploadButton.addEventListener("click", () => resumeFileInput.click());
+
+  resumeFileInput.addEventListener("change", async () => {
+    const file = resumeFileInput.files?.[0];
+    resumeFileInput.value = "";
+    if (!file) return;
+    resumeUploadButton.disabled = true;
+    resumeUploadButton.textContent = "Reading resume…";
+    resumeNote("");
+    try {
+      await uploadResume(file);
+    } catch (error) {
+      resumeNote(error.message, "error");
+      showResume(currentResume);
+    } finally {
+      resumeUploadButton.disabled = false;
+      if (resumeUploadButton.textContent === "Reading resume…") showResume(currentResume);
+    }
+  });
+
+  resumeDownloadButton.addEventListener("click", async () => {
+    resumeDownloadButton.disabled = true;
+    try {
+      const response = await resumeRequest("GET");
+      const url = URL.createObjectURL(await response.blob());
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = currentResume?.fileName || "resume";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (error) {
+      resumeNote(error.message, "error");
+    } finally {
+      resumeDownloadButton.disabled = false;
+    }
+  });
+
+  resumeRemoveButton.addEventListener("click", async () => {
+    resumeRemoveButton.disabled = true;
+    try {
+      await resumeRequest("DELETE");
+      showResume(null);
+      resumeNote("Resume removed. The skills on your profile stay as they are.");
+    } catch (error) {
+      resumeNote(error.message, "error");
+    } finally {
+      resumeRemoveButton.disabled = false;
+    }
+  });
+
   profileForm.addEventListener("submit", saveProfile);
+
+  // Suggestions while typing, like the job posting form in Ventrix Hire.
+  attachSuggest(document.getElementById("location"), LOCATION_SUGGESTIONS);
+  attachSuggest(document.getElementById("preferredLocation"), LOCATION_SUGGESTIONS);
+  attachSuggest(document.getElementById("currentRole"), JOB_TITLE_SUGGESTIONS);
+  attachSuggest(document.getElementById("preferredRole"), JOB_TITLE_SUGGESTIONS);
+  attachSuggest(skillInput, SKILL_SUGGESTIONS, {
+    onPick: () => addSkill(),
+    exclude: () => skills
+  });
 
   cancelButton.addEventListener("click", () => {
     populateForm(originalData);

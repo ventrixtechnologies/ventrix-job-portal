@@ -5,6 +5,9 @@ const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
 const crypto = require("crypto");
+const pdfParse = require("pdf-parse");
+const mammoth = require("mammoth");
+const { extractSkillsFromText, mergeSkills } = require("../services/resumeSkills");
 
 const {
   authenticateToken,
@@ -87,6 +90,72 @@ function handlePhotoUpload(req, res, next) {
   });
 }
 
+// Resume on My profile: PDF or DOCX, up to 5 MB, stored privately in the database.
+const RESUME_TYPES = {
+  ".pdf": "application/pdf",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+};
+
+const resumeUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (req, file, callback) => {
+    if (!RESUME_TYPES[path.extname(file.originalname || "").toLowerCase()]) {
+      return callback(new Error("Please upload your resume as a PDF or Word (.docx) file."));
+    }
+    callback(null, true);
+  }
+});
+
+function handleResumeUpload(req, res, next) {
+  resumeUpload.single("resumeFile")(req, res, (error) => {
+    if (error) {
+      return res.status(400).json({
+        success: false,
+        message:
+          error.code === "LIMIT_FILE_SIZE"
+            ? "Resume must be smaller than 5 MB."
+            : error.message
+      });
+    }
+    next();
+  });
+}
+
+async function readResumeText(file) {
+  const extension = path.extname(file.originalname || "").toLowerCase();
+  if (extension === ".pdf") {
+    if (file.buffer.subarray(0, 5).toString() !== "%PDF-") {
+      throw Object.assign(new Error("This file is not a valid PDF."), { status: 400 });
+    }
+  } else if (file.buffer.subarray(0, 2).toString() !== "PK") {
+    throw Object.assign(new Error("This file is not a valid Word (.docx) document."), { status: 400 });
+  }
+  // Some files open fine but their text can't be read. The resume is still
+  // saved; the person just adds their skills by hand.
+  try {
+    const text = extension === ".pdf"
+      ? (await pdfParse(file.buffer)).text
+      : (await mammoth.extractRawText({ buffer: file.buffer })).value;
+    return (text || "").trim();
+  } catch (error) {
+    console.warn("Could not read resume text:", error.message);
+    return "";
+  }
+}
+
+function resumeInfo(resume) {
+  return resume
+    ? {
+        fileName: resume.fileName,
+        size: resume.size,
+        uploadedAt: resume.uploadedAt
+      }
+    : null;
+}
+
+const RESUME_PATH = "/api/v1/profile/resume";
+
 const editableFields = [
   "fullName",
   "phone",
@@ -150,12 +219,18 @@ router.get("/me", async (req, res) => {
       })
     ]);
 
+    const resume = await prisma.profileResume.findUnique({
+      where: { userId: req.auth.userId },
+      select: { fileName: true, size: true, uploadedAt: true }
+    });
+
     return res.status(200).json({
       success: true,
       message: "Profile retrieved successfully.",
       profile: {
         ...(profile || {}),
-        fullName: user?.name || ""
+        fullName: user?.name || "",
+        resume: resumeInfo(resume)
       }
     });
 
@@ -248,6 +323,124 @@ router.post("/photo", handlePhotoUpload, async (req, res) => {
       success: false,
       message: "Unable to upload your profile photo."
     });
+  }
+});
+
+// POST /api/v1/profile/resume
+// Saves the resume and adds the skills found in it to the profile.
+router.post("/resume", handleResumeUpload, async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: "Please choose your resume file."
+      });
+    }
+
+    let text;
+    try {
+      text = await readResumeText(req.file);
+    } catch (error) {
+      return res.status(400).json({ success: false, message: error.message });
+    }
+
+    const prisma = req.app.locals.prisma;
+    const userId = req.auth.userId;
+    const extension = path.extname(req.file.originalname).toLowerCase();
+    const fileName = path.basename(req.file.originalname).slice(-200);
+
+    const resume = await prisma.profileResume.upsert({
+      where: { userId },
+      create: {
+        userId,
+        fileName,
+        mimeType: RESUME_TYPES[extension],
+        size: req.file.size,
+        data: req.file.buffer
+      },
+      update: {
+        fileName,
+        mimeType: RESUME_TYPES[extension],
+        size: req.file.size,
+        data: req.file.buffer,
+        uploadedAt: new Date()
+      },
+      select: { fileName: true, size: true, uploadedAt: true }
+    });
+
+    const existing = await prisma.profile.findUnique({ where: { userId } });
+    const found = text ? extractSkillsFromText(text) : [];
+    const { skills, added } = mergeSkills(existing?.skills, found);
+
+    const profile = await prisma.profile.upsert({
+      where: { userId },
+      create: { userId, skills, resumeUrl: RESUME_PATH },
+      update: { skills, resumeUrl: RESUME_PATH }
+    });
+
+    let message;
+    if (!text) {
+      message = "Resume saved. We could not read the text in this file (it may be a scanned image), so please add your skills by hand.";
+    } else if (added.length) {
+      message = `Resume saved. Added ${added.length} skill${added.length === 1 ? "" : "s"} from your resume.`;
+    } else if (found.length) {
+      message = "Resume saved. Your profile already has the skills we found in it.";
+    } else {
+      message = "Resume saved. We could not spot any skills in it, so please add them by hand.";
+    }
+
+    return res.status(200).json({
+      success: true,
+      message,
+      resume: resumeInfo(resume),
+      addedSkills: added,
+      skills: profile.skills
+    });
+  } catch (error) {
+    console.error("Profile resume upload failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to save your resume right now."
+    });
+  }
+});
+
+// GET /api/v1/profile/resume (download your own resume)
+router.get("/resume", async (req, res) => {
+  try {
+    const resume = await req.app.locals.prisma.profileResume.findUnique({
+      where: { userId: req.auth.userId }
+    });
+    if (!resume) {
+      return res.status(404).json({ success: false, message: "You have not uploaded a resume yet." });
+    }
+    const safeName = resume.fileName.replace(/[^\w.\- ]+/g, "_");
+    res.setHeader("Content-Type", resume.mimeType);
+    res.setHeader("Content-Length", resume.size);
+    res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
+    res.setHeader("Cache-Control", "private, no-store");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    return res.end(Buffer.from(resume.data));
+  } catch (error) {
+    console.error("Profile resume download failed:", error);
+    return res.status(500).json({ success: false, message: "Unable to download your resume right now." });
+  }
+});
+
+// DELETE /api/v1/profile/resume (skills already added stay on the profile)
+router.delete("/resume", async (req, res) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const userId = req.auth.userId;
+    await prisma.profileResume.deleteMany({ where: { userId } });
+    await prisma.profile.updateMany({
+      where: { userId, resumeUrl: RESUME_PATH },
+      data: { resumeUrl: null }
+    });
+    return res.status(200).json({ success: true, message: "Resume removed." });
+  } catch (error) {
+    console.error("Profile resume delete failed:", error);
+    return res.status(500).json({ success: false, message: "Unable to remove your resume right now." });
   }
 });
 

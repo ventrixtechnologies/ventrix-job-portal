@@ -139,6 +139,43 @@ export default function Profile() {
                 </div>{" "}
               </div>{" "}
             </section>{" "}
+            <section className="form-card" id="resumeCard">
+              <div className="form-card-header">
+                <h2>
+                  Resume <span className="optional-tag">(optional)</span>
+                </h2>
+                <p className="muted-text">
+                  Upload your resume and we will add the skills we find in it to your profile. It is
+                  also attached to your applications when you do not choose another file.
+                </p>
+              </div>
+              <div className="resume-row">
+                <div className="resume-file">
+                  <span className="resume-icon" aria-hidden="true">
+                    CV
+                  </span>
+                  <div className="resume-text">
+                    <strong id="resumeName">No resume uploaded yet</strong>
+                    <span id="resumeMeta" className="muted-text">
+                      PDF or Word (.docx), up to 5 MB
+                    </span>
+                  </div>
+                </div>
+                <div className="resume-actions">
+                  <input type="file" id="resumeFileInput" accept=".pdf,.docx" hidden />
+                  <button type="button" className="button button-primary" id="resumeUploadButton">
+                    Upload resume
+                  </button>
+                  <button type="button" className="button button-secondary" id="resumeDownloadButton" hidden>
+                    Download
+                  </button>
+                  <button type="button" className="button button-secondary" id="resumeRemoveButton" hidden>
+                    Remove
+                  </button>
+                </div>
+              </div>
+              <p id="resumeStatus" className="resume-status" role="status" aria-live="polite"></p>
+            </section>
             <section className="form-card">
               {" "}
               <div className="form-card-header">
