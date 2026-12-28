@@ -8,6 +8,7 @@ import BackToDashboard from "../../components/BackToDashboard.jsx";
 import jobsCss from "../Jobs/Jobs.css?inline";
 import css from "./JobDetails.css?inline";
 import { companyLogoUrl } from "../../companyLogo.js";
+import { calculateJobMatch } from "../../jobMatch.js";
 
 const API_BASE = API_ORIGIN + "/api/v1";
 
@@ -82,6 +83,49 @@ async function api(path, options = {}) {
   return data;
 }
 
+// How well the job fits the person's profile, from the same score as the dashboard.
+function MatchScore({ job, profile }) {
+  if (!profile) return null;
+  const match = calculateJobMatch(job, profile);
+  const level = match.score >= 70 ? "high" : match.score >= 40 ? "mid" : "low";
+  const label =
+    level === "high" ? "Strong match" : level === "mid" ? "Good match" : "Low match";
+  return (
+    <div className={`jd-match jd-match-${level}`}>
+      <div className="jd-match-top">
+        <span className="jd-match-title">✦ AI match score</span>
+        <strong>{match.score}%</strong>
+      </div>
+      <div
+        className="jd-match-bar"
+        role="progressbar"
+        aria-valuenow={match.score}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-label="AI match score"
+      >
+        <span style={{ width: `${match.score}%` }} />
+      </div>
+      <p className="jd-match-text">
+        {match.hasSkills ? (
+          match.matchedSkills.length ? (
+            <>
+              {label}. Your skills in this job: {match.matchedSkills.slice(0, 6).join(", ")}
+              {match.matchedSkills.length > 6 ? " and more" : ""}.
+            </>
+          ) : (
+            <>{label}. None of your profile skills are mentioned in this job.</>
+          )
+        ) : (
+          <>
+            <a href="/profile">Add your skills</a> to see how well you match.
+          </>
+        )}
+      </p>
+    </div>
+  );
+}
+
 function formatSalary(job) {
   const { salaryMin, salaryMax } = job;
   const currency = job.salaryCurrency || "INR";
@@ -108,6 +152,9 @@ export default function JobDetails() {
   const [loadError, setLoadError] = useState("");
   const [application, setApplication] = useState(null);
   const [resume, setResume] = useState(null);
+  const [profile, setProfile] = useState(null);
+  // "profile" = send the resume saved on My profile, "upload" = pick another file.
+  const [resumeChoice, setResumeChoice] = useState("upload");
   const [coverLetter, setCoverLetter] = useState("");
   const [consent, setConsent] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -140,6 +187,14 @@ export default function JobDetails() {
       );
 
     if (token && role === "JOB_SEEKER") {
+      api("/profile/me")
+        .then((data) => {
+          if (cancelled) return;
+          setProfile(data.profile || {});
+          if (data.profile?.resume) setResumeChoice("profile");
+        })
+        .catch(() => !cancelled && setProfile({}));
+
       api("/applications/me")
         .then((data) => {
           if (cancelled) return;
@@ -184,8 +239,14 @@ export default function JobDetails() {
     event.preventDefault();
     if (busy) return;
 
-    if (job.externalSource === "hire" && !resume) {
-      setMessage({ type: "error", text: "Please attach your resume so the company can review it." });
+    const useProfileResume = resumeChoice === "profile" && Boolean(profile?.resume);
+    if (!useProfileResume && resumeChoice === "upload" && !resume && (job.externalSource === "hire" || profile?.resume)) {
+      setMessage({
+        type: "error",
+        text: profile?.resume
+          ? "Please choose a file, or pick the resume from your profile."
+          : "Please attach your resume so the company can review it."
+      });
       return;
     }
 
@@ -193,7 +254,8 @@ export default function JobDetails() {
     form.append("jobId", job.id);
     if (coverLetter.trim()) form.append("coverLetter", coverLetter.trim());
     form.append("communicationConsent", consent ? "true" : "false");
-    if (resume) form.append("resume", resume, resume.name);
+    form.append("useProfileResume", useProfileResume ? "true" : "false");
+    if (!useProfileResume && resume) form.append("resume", resume, resume.name);
 
     setBusy(true);
     setMessage(null);
@@ -307,6 +369,7 @@ export default function JobDetails() {
               </article>
 
               <aside className="jd-card jd-apply">
+                {role === "JOB_SEEKER" && token && <MatchScore job={job} profile={profile} />}
                 {activeApplication ? (
                   <>
                     <h2>You applied</h2>
@@ -361,17 +424,64 @@ export default function JobDetails() {
                       <p className="jd-hint">You withdrew your earlier application for this job.</p>
                     )}
 
-                    <label className="jd-label" htmlFor="resumeInput">
+                    <span className="jd-label" id="resumeLabel">
                       Resume {job.externalSource === "hire" ? "" : "(optional)"}
-                    </label>
-                    <input
-                      id="resumeInput"
-                      type="file"
-                      accept=".pdf,.doc,.docx,.txt"
-                      onChange={pickResume}
-                      className="jd-file"
-                    />
-                    <small className="jd-hint">PDF, DOC, DOCX or TXT, up to 5 MB.</small>
+                    </span>
+                    {profile?.resume ? (
+                      <div className="jd-resume-choice" role="radiogroup" aria-labelledby="resumeLabel">
+                        <label className={`jd-option${resumeChoice === "profile" ? " is-on" : ""}`}>
+                          <input
+                            type="radio"
+                            name="resumeChoice"
+                            value="profile"
+                            checked={resumeChoice === "profile"}
+                            onChange={() => {
+                              setResumeChoice("profile");
+                              setMessage(null);
+                            }}
+                          />
+                          <span>
+                            <strong>Use my profile resume</strong>
+                            <small>{profile.resume.fileName}</small>
+                          </span>
+                        </label>
+                        <label className={`jd-option${resumeChoice === "upload" ? " is-on" : ""}`}>
+                          <input
+                            type="radio"
+                            name="resumeChoice"
+                            value="upload"
+                            checked={resumeChoice === "upload"}
+                            onChange={() => setResumeChoice("upload")}
+                          />
+                          <span>
+                            <strong>Upload a different resume</strong>
+                            <small>Only for this application</small>
+                          </span>
+                        </label>
+                      </div>
+                    ) : null}
+                    {(!profile?.resume || resumeChoice === "upload") && (
+                      <>
+                        <input
+                          id="resumeInput"
+                          type="file"
+                          accept=".pdf,.doc,.docx,.txt"
+                          onChange={pickResume}
+                          className="jd-file"
+                          aria-labelledby="resumeLabel"
+                        />
+                        <small className="jd-hint">
+                          PDF, DOC, DOCX or TXT, up to 5 MB.
+                          {profile && !profile.resume && (
+                            <>
+                              {" "}
+                              <a href="/profile">Save a resume on your profile</a> to apply faster
+                              next time.
+                            </>
+                          )}
+                        </small>
+                      </>
+                    )}
 
                     <label className="jd-label" htmlFor="coverLetterInput">
                       Cover letter (optional)

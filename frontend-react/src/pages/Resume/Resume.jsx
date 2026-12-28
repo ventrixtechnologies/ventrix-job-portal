@@ -118,7 +118,14 @@ export default function Resume() {
                   />{" "}
                 </div>{" "}
               </div>{" "}
-              <div className="upload-zone">
+              <label className="profile-resume-option" id="analyzerProfileOption" hidden>
+                <input type="checkbox" id="analyzerUseProfile" />
+                <span>
+                  <strong>Use the resume saved on my profile</strong>
+                  <small id="analyzerProfileName"></small>
+                </span>
+              </label>
+              <div className="upload-zone" id="analyzerUploadZone">
                 {" "}
                 <strong>Upload your existing resume</strong>{" "}
                 <p className="helper">PDF or DOCX · Maximum file size 5 MB</p>{" "}
@@ -131,7 +138,7 @@ export default function Resume() {
                   No file selected
                 </p>{" "}
               </div>{" "}
-              <div className="field" style={{ marginTop: "14px" }}>
+              <div className="field" id="analyzerPasteField" style={{ marginTop: "14px" }}>
                 {" "}
                 <label htmlFor="resumeTextInput">Or paste your resume text</label>{" "}
                 <textarea
@@ -174,6 +181,33 @@ export default function Resume() {
                         Enter accurate information. AI will improve the wording without inventing facts.
                       </p>{" "}
                     </div>{" "}
+                  </div>{" "}
+                  <div className="start-from" id="startFrom">
+                    <h3 className="section-title">How do you want to start?</h3>
+                    <div className="start-options">
+                      <button type="button" className="start-option" id="startProfileResume" hidden>
+                        <strong>Use my profile resume</strong>
+                        <small id="startProfileName">Saved on My profile</small>
+                      </button>
+                      <button type="button" className="start-option" id="startUpload">
+                        <strong>Upload a resume</strong>
+                        <small>PDF or DOCX, up to 5 MB</small>
+                      </button>
+                      <button type="button" className="start-option is-on" id="startManual">
+                        <strong>Type it myself</strong>
+                        <small>Fill in the form below</small>
+                      </button>
+                    </div>
+                    <input
+                      type="file"
+                      id="startUploadFile"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      hidden
+                    />
+                    <p className="helper" id="startNote">
+                      Pick a resume and we will copy its details into the form below, so you only check and edit
+                      them.
+                    </p>
                   </div>{" "}
                   <div className="field">
                     {" "}

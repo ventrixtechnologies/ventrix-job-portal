@@ -157,8 +157,9 @@ async function analyzeResume() {
 
   const targetRole = $("analyzerTargetRole").value.trim();
   const jobDescription = $("analyzerJobDescription").value.trim();
-  const resumeText = $("resumeTextInput").value.trim();
-  const file = $("analyzerFile").files[0];
+  const useProfile = $("analyzerUseProfile").checked;
+  const resumeText = useProfile ? "" : $("resumeTextInput").value.trim();
+  const file = useProfile ? null : $("analyzerFile").files[0];
 
   if (!targetRole) {
     showStatus("Please enter the job role you are applying for.", "error");
@@ -166,7 +167,7 @@ async function analyzeResume() {
     return;
   }
 
-  if (!file && !resumeText) {
+  if (!useProfile && !file && !resumeText) {
     showStatus("Please upload your resume or paste your resume text.", "error");
     return;
   }
@@ -205,7 +206,9 @@ async function analyzeResume() {
       formData.append("jobDescription", jobDescription);
     }
 
-    if (file) {
+    if (useProfile) {
+      formData.append("useProfileResume", "true");
+    } else if (file) {
       formData.append("resumeFile", file);
     } else {
       formData.append("resumeText", resumeText);
@@ -546,6 +549,14 @@ function splitLines(value) {
     .filter(Boolean);
 }
 
+// One bullet point per line; commas inside a sentence stay.
+function splitBullets(value) {
+  return String(value || "")
+    .split("\n")
+    .map(item => item.replace(/^[\s•*-]+/, "").trim())
+    .filter(Boolean);
+}
+
 function collectResumeData() {
   return {
     personalInfo: {
@@ -565,12 +576,12 @@ function collectResumeData() {
     projects: readEntries("projectEntries").map(item => ({
       ...item,
       technologies: splitLines(item.technologies),
-      description: splitLines(item.description)
+      description: splitBullets(item.description)
     })),
 
     experience: readEntries("experienceEntries").map(item => ({
       ...item,
-      description: splitLines(item.description)
+      description: splitBullets(item.description)
     })),
 
     certifications: splitLines($("certifications").value),
@@ -1033,7 +1044,147 @@ $("downloadPdf").addEventListener("click", () => {
    INITIAL PAGE LOAD
 ========================================= */
 
+/* =========================================
+   START FROM A RESUME (profile resume or a new upload)
+========================================= */
+
+let profileResume = null;
+
+function startNote(message, type = "") {
+  const note = $("startNote");
+  note.textContent = message;
+  note.className = "helper " + type;
+}
+
+function markStartOption(id) {
+  ["startProfileResume", "startUpload", "startManual"].forEach(key => {
+    $(key).classList.toggle("is-on", key === id);
+  });
+}
+
+function setStartBusy(busy) {
+  ["startProfileResume", "startUpload", "startManual"].forEach(key => {
+    $(key).disabled = busy;
+  });
+}
+
+function setValue(id, value) {
+  if (value) $(id).value = value;
+}
+
+function fillEntries(containerId, addButtonId, items, toFields) {
+  if (!items.length) return;
+  $(containerId).replaceChildren();
+  items.forEach(item => {
+    $(addButtonId).click();
+    const card = $(containerId).lastElementChild;
+    const values = toFields(item);
+    card.querySelectorAll("[data-field]").forEach(input => {
+      input.value = values[input.dataset.field] || "";
+    });
+  });
+}
+
+function fillBuilder(content) {
+  const info = content.personalInfo || {};
+  setValue("fullName", info.fullName);
+  setValue("email", info.email);
+  setValue("phone", info.phone);
+  setValue("location", info.location);
+  setValue("linkedin", info.linkedin);
+  setValue("github", info.github);
+  setValue("portfolio", info.portfolio);
+  if (!$("targetRole").value.trim()) setValue("targetRole", content.targetRole);
+  if (content.skills?.length) $("skills").value = content.skills.join(", ");
+  if (content.certifications?.length) $("certifications").value = content.certifications.join("\n");
+  if (content.achievements?.length) $("achievements").value = content.achievements.join("\n");
+
+  fillEntries("educationEntries", "addEducation", content.education || [], item => item);
+  fillEntries("projectEntries", "addProject", content.projects || [], item => ({
+    ...item,
+    technologies: (item.technologies || []).join(", "),
+    description: (item.description || []).join("\n")
+  }));
+  fillEntries("experienceEntries", "addExperience", content.experience || [], item => ({
+    ...item,
+    description: (item.description || []).join("\n")
+  }));
+}
+
+async function startFromResume(formData, optionId) {
+  if (!requireLogin()) return;
+  markStartOption(optionId);
+  setStartBusy(true);
+  startNote("Reading your resume…");
+  try {
+    const result = await apiRequest("/resumes/extract", { method: "POST", body: formData });
+    fillBuilder(result.content || {});
+    startNote(result.message || "We filled in the form from your resume.", result.partial ? "" : "success");
+  } catch (error) {
+    startNote(error.message, "error");
+  } finally {
+    setStartBusy(false);
+  }
+}
+
+$("startProfileResume").addEventListener("click", () => {
+  const formData = new FormData();
+  formData.append("useProfileResume", "true");
+  startFromResume(formData, "startProfileResume");
+});
+
+$("startUpload").addEventListener("click", () => $("startUploadFile").click());
+
+$("startUploadFile").addEventListener("change", () => {
+  const file = $("startUploadFile").files[0];
+  $("startUploadFile").value = "";
+  if (!file) return;
+  if (!/\.(pdf|docx)$/i.test(file.name)) {
+    startNote("Please choose a PDF or DOCX file.", "error");
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    startNote("Your resume file must be smaller than 5 MB.", "error");
+    return;
+  }
+  const formData = new FormData();
+  formData.append("resumeFile", file);
+  startFromResume(formData, "startUpload");
+});
+
+$("startManual").addEventListener("click", () => {
+  markStartOption("startManual");
+  startNote("Fill in the form below. Fields marked * are needed.");
+  $("targetRole").focus();
+});
+
+function toggleAnalyzerSource() {
+  const useProfile = $("analyzerUseProfile").checked;
+  $("analyzerUploadZone").hidden = useProfile;
+  $("analyzerPasteField").hidden = useProfile;
+}
+
+$("analyzerUseProfile").addEventListener("change", toggleAnalyzerSource);
+
+async function loadProfileResume() {
+  try {
+    const result = await apiRequest("/profile/me");
+    profileResume = result.profile?.resume || null;
+  } catch {
+    profileResume = null;
+  }
+  if (!profileResume) return;
+  $("startProfileResume").hidden = false;
+  $("startProfileName").textContent = profileResume.fileName;
+  $("analyzerProfileOption").hidden = false;
+  $("analyzerProfileName").textContent = profileResume.fileName;
+  $("analyzerUseProfile").checked = true;
+  toggleAnalyzerSource();
+}
+
 async function initializePage() {
+  if (getToken()) loadProfileResume();
+
   if (!getToken()) {
     $("savedResumes").innerHTML =
       '<p class="helper">Log in to view your saved resumes.</p>';

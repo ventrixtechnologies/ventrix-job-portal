@@ -249,3 +249,116 @@
 .jd-reapply-hint {
   margin-top: 16px;
 }
+
+/* AI match score */
+.jd-match {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid #dbe4ff;
+  border-radius: 14px;
+  background: #f5f8ff;
+}
+
+.jd-match-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.jd-match-title {
+  color: #1d4ed8;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.jd-match-top strong {
+  color: #0f172a;
+  font-size: 1.5rem;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+.jd-match-bar {
+  height: 8px;
+  margin: 8px 0 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.jd-match-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  transition: width 0.6s ease;
+}
+
+.jd-match-high .jd-match-bar span {
+  background: linear-gradient(90deg, #22c55e, #16a34a);
+}
+
+.jd-match-low .jd-match-bar span {
+  background: linear-gradient(90deg, #f59e0b, #d97706);
+}
+
+.jd-apply .jd-match-text {
+  margin: 0;
+  color: #334155;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.jd-match-text a,
+.jd-hint a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
+/* Resume choice */
+.jd-resume-choice {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.jd-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.jd-option.is-on {
+  border-color: #2563eb;
+  background: #f5f8ff;
+  box-shadow: 0 0 0 1px #2563eb;
+}
+
+.jd-option input {
+  margin-top: 3px;
+  accent-color: #2563eb;
+}
+
+.jd-option span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.jd-option strong {
+  color: #0f172a;
+  font-size: 0.92rem;
+}
+
+.jd-option small {
+  overflow: hidden;
+  color: #64748b;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -6,6 +6,7 @@ const pdfParse = require("pdf-parse");
 const mammoth = require("mammoth");
 
 const { authenticateToken } = require("../middleware/authMiddleware");
+const { extractSkillsFromText } = require("../services/resumeSkills");
 
 const router = express.Router();
 
@@ -129,7 +130,26 @@ function uploadSingleResume(req, res, next) {
 }
 
 // Extract text from PDF, DOCX or pasted resume text.
+// "useProfileResume" uses the resume saved on My profile instead of an upload.
+async function attachProfileResume(req) {
+  if (req.file || String(req.body?.useProfileResume) !== "true") return;
+  const saved = await getPrisma(req).profileResume.findUnique({
+    where: { userId: req.auth.userId }
+  });
+  if (!saved) {
+    throw new Error("No resume is saved on your profile yet. Please upload one.");
+  }
+  req.file = {
+    originalname: saved.fileName,
+    mimetype: saved.mimeType,
+    size: saved.size,
+    buffer: Buffer.from(saved.data)
+  };
+}
+
 async function extractResumeText(req) {
+  await attachProfileResume(req);
+
   if (!req.file) {
     return typeof req.body.resumeText === "string"
       ? req.body.resumeText.trim()
@@ -640,6 +660,149 @@ RULES:
     }
   }
 );
+
+// ======================================================
+// READ DETAILS FROM AN EXISTING RESUME
+// POST /api/v1/resumes/extract
+// Fills the resume builder from an uploaded resume or the profile resume.
+// Nothing is saved.
+// ======================================================
+
+function text(value, max = 300) {
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function list(value, max = 40) {
+  return Array.isArray(value)
+    ? value.map((item) => text(item, 500)).filter(Boolean).slice(0, max)
+    : [];
+}
+
+function tidyExtractedResume(raw) {
+  const info = isPlainObject(raw?.personalInfo) ? raw.personalInfo : {};
+  const entries = (value, map) =>
+    Array.isArray(value) ? value.filter(isPlainObject).slice(0, 15).map(map) : [];
+  return {
+    personalInfo: {
+      fullName: text(info.fullName, 150),
+      email: text(info.email, 200),
+      phone: text(info.phone, 40),
+      location: text(info.location, 150),
+      linkedin: text(info.linkedin, 300),
+      github: text(info.github, 300),
+      portfolio: text(info.portfolio, 300)
+    },
+    targetRole: text(raw?.targetRole, 120),
+    skills: list(raw?.skills, 60),
+    education: entries(raw?.education, (item) => ({
+      qualification: text(item.qualification),
+      institution: text(item.institution),
+      location: text(item.location),
+      startDate: text(item.startDate, 40),
+      endDate: text(item.endDate, 40),
+      grade: text(item.grade, 60)
+    })),
+    experience: entries(raw?.experience, (item) => ({
+      jobTitle: text(item.jobTitle),
+      company: text(item.company),
+      location: text(item.location),
+      startDate: text(item.startDate, 40),
+      endDate: text(item.endDate, 40),
+      description: list(item.description, 12)
+    })),
+    projects: entries(raw?.projects, (item) => ({
+      name: text(item.name),
+      technologies: list(item.technologies, 20),
+      description: list(item.description, 12),
+      link: text(item.link, 300)
+    })),
+    certifications: list(raw?.certifications),
+    achievements: list(raw?.achievements)
+  };
+}
+
+// Without AI: contact details, links and skills only.
+function basicResumeDetails(resumeText) {
+  const find = (pattern) => (resumeText.match(pattern) || [""])[0];
+  const firstLine = resumeText.split(/\r?\n/).map((line) => line.trim()).find(Boolean) || "";
+  return tidyExtractedResume({
+    personalInfo: {
+      fullName: /^[A-Za-z][A-Za-z .'-]{1,60}$/.test(firstLine) ? firstLine : "",
+      email: find(/[\w.+-]+@[\w-]+(\.[\w-]+)+/),
+      phone: find(/(\+?\d[\d\s-]{8,14}\d)/),
+      linkedin: find(/(https?:\/\/)?(www\.)?linkedin\.com\/[^\s,)]+/i),
+      github: find(/(https?:\/\/)?(www\.)?github\.com\/[^\s,)]+/i)
+    },
+    skills: extractSkillsFromText(resumeText)
+  });
+}
+
+router.post("/extract", uploadSingleResume, async (req, res) => {
+  let resumeText;
+  try {
+    resumeText = await extractResumeText(req);
+  } catch (error) {
+    return res.status(400).json({ success: false, message: error.message });
+  }
+
+  if (!resumeText || resumeText.length < 40) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "We could not read the text in this resume (it may be a scanned image). Please type your details instead."
+    });
+  }
+  resumeText = resumeText.slice(0, MAX_RESUME_TEXT);
+
+  if (!process.env.GROQ_API_KEY) {
+    return res.status(200).json({
+      success: true,
+      partial: true,
+      message: "We filled in your contact details and skills. Please add the rest.",
+      content: basicResumeDetails(resumeText)
+    });
+  }
+
+  try {
+    const completion = await groq.chat.completions.create({
+      model: GROQ_MODEL,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content: `
+You copy details out of a resume so a person can edit them in a form.
+
+Copy only what the resume says. Do not add, improve, guess or reword anything.
+Keep the person's own wording for descriptions, one bullet point per array item.
+Use the resume's headline or most recent role as targetRole, or leave it empty.
+${resumeJsonInstructions()}`
+        },
+        { role: "user", content: resumeText }
+      ]
+    });
+
+    const aiContent = completion.choices?.[0]?.message?.content;
+    const content = tidyExtractedResume(JSON.parse(aiContent || "{}"));
+    if (!content.skills.length) content.skills = extractSkillsFromText(resumeText);
+
+    return res.status(200).json({
+      success: true,
+      message: "We filled in the form from your resume. Please check each section.",
+      content
+    });
+  } catch (error) {
+    console.error("Resume extract failed:", error.message);
+    // Still help: fill what can be read without AI.
+    return res.status(200).json({
+      success: true,
+      partial: true,
+      message: "We filled in your contact details and skills. Please add the rest.",
+      content: basicResumeDetails(resumeText)
+    });
+  }
+});
 
 // ======================================================
 // 3. AI RESUME IMPROVEMENT

@@ -370,3 +370,27 @@ a{text-decoration:none;color:inherit}
   .resume-paper{border:0;box-shadow:none;padding:12mm;min-height:0}
   @page{size:A4;margin:12mm}
 }
+
+/* Start the builder from a resume */
+.start-from{margin:4px 0 18px;padding:16px;border:1px solid #dbe4ff;border-radius:var(--radius);background:#f5f8ff}
+.start-from .section-title{margin:0 0 12px}
+.start-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.start-option{display:grid;gap:3px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--dark);text-align:left;font:inherit;cursor:pointer;transition:border-color .2s ease,box-shadow .2s ease}
+.start-option[hidden]{display:none}
+.start-option strong{font-size:.92rem;white-space:nowrap}
+.start-option small{overflow:hidden;color:var(--muted);font-size:.8rem;text-overflow:ellipsis;white-space:nowrap}
+.start-option:hover{border-color:#93b4ff}
+.start-option.is-on{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.start-option:disabled{opacity:.6;cursor:wait}
+.start-from .helper{margin:10px 0 0}
+.start-from .helper.success{color:var(--green)}
+.start-from .helper.error{color:var(--red)}
+
+/* Analyzer: use the profile resume */
+.profile-resume-option{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:#fff;cursor:pointer}
+.profile-resume-option[hidden]{display:none}
+.profile-resume-option input{margin-top:3px;accent-color:var(--primary)}
+.profile-resume-option span{display:grid;gap:2px;min-width:0}
+.profile-resume-option strong{color:var(--dark);font-size:.92rem}
+.profile-resume-option small{overflow:hidden;color:var(--muted);font-size:.8rem;text-overflow:ellipsis;white-space:nowrap}
+.upload-zone[hidden],.field[hidden]{display:none}

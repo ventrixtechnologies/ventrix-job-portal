@@ -170,7 +170,11 @@ router.post(
             job,
             user,
             profile: user?.profile,
-            resumeFile: req.file || (await savedProfileResume(prisma, req.auth.userId)),
+            resumeFile:
+              req.file ||
+              (req.body?.useProfileResume === "false"
+                ? undefined
+                : await savedProfileResume(prisma, req.auth.userId)),
             consent: ["true", "on", true].includes(req.body?.communicationConsent)
           });
         } catch (error) {
