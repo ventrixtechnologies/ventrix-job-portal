@@ -19,6 +19,7 @@ const NAV = [
   ["Home", "#home"],
   ["Find jobs", "/jobs"],
   ["AI tools", "#aiTools"],
+  ["How it works", "#howItWorks"],
   ["About", "#about"],
 ];
 
@@ -74,6 +75,14 @@ const COLUMNS = [
       ["Terms and conditions", "/terms-and-conditions"],
     ],
   ],
+];
+
+// "How it works" steps, shown between AI tools and About like Ventrix Hire.
+const STEPS = [
+  ["Create your profile", "Sign up free and add your skills, experience and the job you want."],
+  ["Get matched", "AI picks jobs that fit your skills, location and goals."],
+  ["Practise with AI", "Polish your resume, write cover letters and rehearse interviews."],
+  ["Apply and get hired", "Apply in one step and follow every application to an offer."],
 ];
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -562,6 +571,63 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ================= HOW IT WORKS ================= */}
+
+      <section id="howItWorks" className="steps-section">
+        <div className="container">
+          <motion.div
+            className="features-head"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.3 }}
+          >
+            <motion.h2 variants={headingVariants}>From sign up to hired</motion.h2>
+            <motion.p variants={textVariants}>
+              Four simple steps take you from a new profile to your next job offer.
+            </motion.p>
+          </motion.div>
+
+          <motion.ol
+            className="steps-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.35 }}
+            variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.18, delayChildren: 0.2 } } }}
+          >
+            <motion.span
+              className="steps-line"
+              aria-hidden="true"
+              variants={{
+                hidden: { scaleX: 0 },
+                visible: { scaleX: 1, transition: { duration: 1.1, ease: EASE } },
+              }}
+            />
+            {STEPS.map(([title, text], index) => (
+              <motion.li
+                key={title}
+                className="step-item"
+                variants={{
+                  hidden: { opacity: 0, y: 40 },
+                  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
+                }}
+              >
+                <motion.span
+                  className="step-number"
+                  variants={{
+                    hidden: { scale: 0.4 },
+                    visible: { scale: 1, transition: { type: "spring", stiffness: 260, damping: 16 } },
+                  }}
+                >
+                  {index + 1}
+                </motion.span>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </motion.li>
+            ))}
+          </motion.ol>
+        </div>
+      </section>
+
       {/* ================= ABOUT SECTION ================= */}
 
       <section id="about" className="about-us">
@@ -651,6 +717,33 @@ export default function Home() {
             ))}
           </motion.div>
         </div>
+      </section>
+
+      {/* ================= FINAL CALL TO ACTION ================= */}
+
+      <section className="final-cta">
+        <motion.div
+          className="container final-cta-inner"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 0.4 }}
+          variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.14 } } }}
+        >
+          <motion.h2 variants={headingVariants}>Start your career move today</motion.h2>
+          <motion.p variants={textVariants}>
+            Create your free profile, get matched with the right jobs and prepare with AI, all in one place.
+          </motion.p>
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, scale: 0.85 },
+              visible: { opacity: 1, scale: 1, transition: { type: "spring", stiffness: 220, damping: 18 } },
+            }}
+          >
+            <button type="button" className="final-cta-button" onClick={() => navigate("/signup")}>
+              Create free profile
+            </button>
+          </motion.div>
+        </motion.div>
       </section>
 
       {/* ================= FOOTER ================= */}
