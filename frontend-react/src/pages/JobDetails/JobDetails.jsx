@@ -396,6 +396,14 @@ export default function JobDetails() {
 
                     {message && <div className={`message show ${message.type}`}>{message.text}</div>}
 
+                    <p className="jd-terms-note">
+                      By applying, you agree to our{" "}
+                      <a href="/terms-and-conditions" target="_blank" rel="noopener">
+                        Terms and Conditions
+                      </a>
+                      .
+                    </p>
+
                     <button type="submit" className="jd-button" disabled={busy}>
                       {busy ? "Sending…" : "Submit application"}
                     </button>

@@ -144,6 +144,18 @@
   resize: vertical;
 }
 
+.jd-terms-note {
+  margin: 4px 0 12px;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #475569;
+}
+
+.jd-terms-note a {
+  color: #2563eb;
+  font-weight: 600;
+}
+
 .jd-check {
   display: flex;
   gap: 8px;

@@ -1,226 +1,181 @@
 import { usePage } from "../../hooks/usePage.js";
 import css from "./Terms.css?inline";
 
+const UPDATED = "28 December 2026";
+
+// VentrixCareerOS Terms and Conditions, from the approved one-page document.
+const SECTIONS = [
+  {
+    id: "eligibility",
+    title: "Eligibility and Account",
+    body: [
+      "You must be at least 18 years old or use the platform with any legally required parent or guardian involvement. Provide accurate, current information and keep your login credentials secure. You are responsible for activity carried out through your account.",
+    ],
+  },
+  {
+    id: "services",
+    title: "Platform Services",
+    body: [
+      "VentrixCareerOS helps job seekers explore career opportunities, create profiles, upload resumes, discover jobs, apply to vacancies and access career-related tools or guidance. Features may change or vary by availability. The platform does not itself guarantee a job, interview, offer or placement.",
+    ],
+  },
+  {
+    id: "applications",
+    title: "Job Applications and User Content",
+    body: [
+      "You are responsible for the accuracy of your profile, resume, qualifications, experience and applications. Do not upload false, misleading, unlawful, offensive or infringing content. You must have the right to share all documents and information you submit.",
+    ],
+  },
+  {
+    id: "fair-use",
+    title: "Fair and Lawful Use",
+    body: [
+      "Do not create fake accounts, impersonate others, misrepresent qualifications, apply using another person's information, send spam, harass users, scrape data, upload malicious files, attempt unauthorized access or interfere with platform operations. Use the platform only for lawful career and recruitment-related purposes.",
+    ],
+  },
+  {
+    id: "ai",
+    title: "AI and Career Guidance",
+    body: [
+      "AI-powered recommendations, resume feedback, job matching and career guidance are informational assistance and may be inaccurate or incomplete. Verify important information independently. AI outputs are not a promise of employment or professional, legal or financial advice. You remain responsible for decisions and applications.",
+    ],
+  },
+  {
+    id: "privacy",
+    title: "Privacy and Personal Information",
+    body: [
+      "We may process your contact details, profile, resume, education and work history, job preferences, applications, communications and technical information to operate and improve the platform. We may share relevant application information with employers or recruiters when you apply or otherwise authorize it. See our Privacy Policy for details and applicable rights.",
+    ],
+  },
+  {
+    id: "third-party",
+    title: "Third-Party Employers and Services",
+    body: [
+      "Job listings, employers, recruiters and external services may be provided by third parties. Verify an employer and opportunity independently. VentrixCareerOS does not control every third-party listing, hiring decision, website or service and is not responsible for independent third-party conduct, subject to applicable law.",
+    ],
+  },
+  {
+    id: "fees",
+    title: "Fees, If Applicable",
+    body: [
+      "Any paid features, fees, subscription duration, renewal and cancellation terms will be shown before purchase. Payments are subject to the applicable payment and refund terms. No payment should be made to an employer or individual claiming to guarantee a job unless independently verified.",
+    ],
+  },
+  {
+    id: "ip",
+    title: "Intellectual Property",
+    body: [
+      "VentrixCareerOS branding, logos, software, designs and platform content belong to or are licensed to Ventrix Technologies. Do not copy, reverse engineer, redistribute or commercially exploit them without written permission. You retain applicable rights in your own content and grant only the permissions needed to operate the services.",
+    ],
+  },
+  {
+    id: "liability",
+    title: "Suspension, Availability and Liability",
+    body: [
+      "We may restrict or suspend access for violations, security concerns or unlawful activity, subject to applicable law. The platform may be unavailable during maintenance or technical interruptions. To the extent permitted by law, VentrixCareerOS is not responsible for user-submitted inaccuracies, independent employer decisions or third-party actions. Nothing excludes liability that cannot legally be excluded.",
+    ],
+  },
+  {
+    id: "law",
+    title: "Updates and Governing Law",
+    body: [
+      "We may update these terms by publishing a revised version and date. These terms are governed by the laws of India. Courts of competent jurisdiction in Hyderabad, Telangana, shall have jurisdiction, subject to applicable law.",
+    ],
+  },
+];
+
+const CONTACT_EMAIL = "ventrixtechnologies@gmail.com";
+
 export default function Terms() {
   usePage({
-    title: "Terms of Service | VentrixCarros",
-    description: "Read the VentrixCarros Terms of Service.",
+    title: "Terms and Conditions | VentrixCareerOS",
+    description:
+      "Read the VentrixCareerOS Terms and Conditions for job seekers and students using our career and job-search platform.",
     css,
     bodyClass: "",
     setup: null,
   });
 
+  // The live address of this site, so the page never shows a placeholder.
+  const site = typeof window !== "undefined" ? window.location.origin : "";
+
   return (
     <>
-      {" "}
       <header className="site-header">
-        {" "}
         <div className="container navbar">
-          {" "}
-          <a href="/" className="logo" aria-label="VentrixCarros Home">
-            {" "}
-            <img src="/logo.png" alt="VentrixCarros Logo" className="logo-image" />{" "}
-          </a>{" "}
+          <a href="/" className="logo" aria-label="VentrixCareerOS Home">
+            <img src="/logo.png" alt="VentrixCareerOS Logo" className="logo-image" />
+          </a>
           <nav className="header-links" aria-label="Legal navigation">
-            {" "}
             <a href="/about">About</a> <a href="/help">Help</a> <a href="/privacy">Privacy</a>{" "}
             <a href="/dashboard" className="dashboard-link">
-              {" "}
-              Dashboard{" "}
-            </a>{" "}
-          </nav>{" "}
-        </div>{" "}
-      </header>{" "}
+              Dashboard
+            </a>
+          </nav>
+        </div>
+      </header>
       <section className="page-hero">
-        {" "}
         <div className="container">
-          {" "}
-          <p className="eyebrow">Platform guidelines</p> <h1>Terms of Service</h1>{" "}
+          <h1>Terms and Conditions</h1>
           <p>
-            {" "}
-            These terms describe the basic rules for using the VentrixCarros platform and its career
-            tools.{" "}
-          </p>{" "}
-          <p className="updated-date"> Last updated: October 9, 2026 </p>{" "}
-        </div>{" "}
-      </section>{" "}
+            Welcome to VentrixCareerOS, a career and job-search platform operated by Ventrix Technologies.
+            These Terms and Conditions govern your access to and use of our website, applications and
+            services. By registering or using the platform, you agree to these terms.
+          </p>
+          <p className="updated-date">Last updated: {UPDATED}</p>
+        </div>
+      </section>
       <main className="terms-main">
-        {" "}
         <div className="container terms-layout">
-          {" "}
           <aside className="contents-card">
-            {" "}
-            <h2>On this page</h2> <a href="#acceptance">Acceptance of terms</a>{" "}
-            <a href="#accounts">Accounts</a> <a href="#platform">Using the platform</a>{" "}
-            <a href="#ai">AI tools</a> <a href="#jobs">Job listings</a> <a href="#content">User content</a>{" "}
-            <a href="#prohibited">Prohibited activity</a> <a href="#termination">Termination</a>{" "}
-            <a href="#contact">Contact</a>{" "}
-          </aside>{" "}
+            <h2>On this page</h2>
+            {SECTIONS.map((s) => (
+              <a key={s.id} href={`#${s.id}`}>
+                {s.title}
+              </a>
+            ))}
+            <a href="#contact">Contact</a>
+          </aside>
           <article className="terms-card">
-            {" "}
-            <div className="notice-box">
-              {" "}
-              This is a general project template and not legal advice. A production service should have its
-              final terms reviewed by a qualified lawyer.{" "}
-            </div>{" "}
-            <section className="terms-section" id="acceptance">
-              {" "}
-              <h2>1. Acceptance of terms</h2>{" "}
-              <p>
-                {" "}
-                By accessing or using VentrixCarros, you agree to follow these Terms of Service and any
-                applicable policies referenced here.{" "}
-              </p>{" "}
-              <p> If you do not agree with these terms, you should not use the platform. </p>{" "}
-            </section>{" "}
-            <section className="terms-section" id="accounts">
-              {" "}
-              <h2>2. User accounts</h2>{" "}
-              <p>
-                {" "}
-                Some features may require you to create an account. You are responsible for providing accurate
-                information and keeping your login credentials secure.{" "}
-              </p>{" "}
-              <ul>
-                {" "}
-                <li>Do not share your password with other people.</li>{" "}
-                <li>Do not create an account using false information.</li>{" "}
-                <li>Notify the platform if you suspect unauthorized access.</li>{" "}
-                <li>Use only accounts that belong to you.</li>{" "}
-              </ul>{" "}
-            </section>{" "}
-            <section className="terms-section" id="platform">
-              {" "}
-              <h2>3. Using the platform</h2>{" "}
-              <p>
-                {" "}
-                VentrixCarros provides tools for job discovery, career preparation, profile management,
-                application tracking, and related activities.{" "}
-              </p>{" "}
-              <p>
-                {" "}
-                Features may change, be updated, become unavailable, or be discontinued as the platform
-                develops.{" "}
-              </p>{" "}
-            </section>{" "}
-            <section className="terms-section" id="ai">
-              {" "}
-              <h2>4. AI tools and generated content</h2>{" "}
-              <p>
-                {" "}
-                VentrixCarros may provide AI-assisted resume analysis, job matching, mock interviews, cover
-                letters, career roadmaps, and salary insights.{" "}
-              </p>{" "}
-              <p>
-                {" "}
-                AI-generated output is provided for general career assistance. It may contain errors,
-                omissions, outdated information, or unsuitable suggestions. You are responsible for reviewing
-                and deciding whether to use any generated content.{" "}
-              </p>{" "}
-              <p>
-                {" "}
-                AI tools do not guarantee interviews, employment, salary outcomes, job matches, or hiring
-                decisions.{" "}
-              </p>{" "}
-            </section>{" "}
-            <section className="terms-section" id="jobs">
-              {" "}
-              <h2>5. Job listings and employers</h2>{" "}
-              <p>
-                {" "}
-                Job listings may be provided by employers, partners, third-party sources, or platform
-                administrators. VentrixCarros does not guarantee that a listing is accurate, current,
-                available, or legitimate.{" "}
-              </p>{" "}
-              <p>
-                {" "}
-                You should verify job details, employer identity, compensation, location, responsibilities,
-                and application requirements before sharing information or accepting an offer.{" "}
-              </p>{" "}
-            </section>{" "}
-            <section className="terms-section" id="content">
-              {" "}
-              <h2>6. User content</h2>{" "}
-              <p>
-                {" "}
-                You may provide resumes, profile information, applications, messages, feedback, and other
-                content. You are responsible for ensuring that you have the right to provide that
-                information.{" "}
-              </p>{" "}
-              <p>
-                {" "}
-                {
-                  "Do not upload content that is unlawful, misleading, abusive, invasive of another person's privacy, or harmful to other users."
-                }{" "}
-              </p>{" "}
-            </section>{" "}
-            <section className="terms-section" id="prohibited">
-              {" "}
-              <h2>7. Prohibited activity</h2>{" "}
-              <p>
-                {" "}
-                You may not misuse the platform or interfere with its operation. Prohibited activity may
-                include:{" "}
-              </p>{" "}
-              <ul>
-                {" "}
-                <li>{"Attempting to access another user's account."}</li>{" "}
-                <li>Uploading malware or harmful code.</li>{" "}
-                <li>Scraping or copying platform content without authorization.</li>{" "}
-                <li>Using the service for fraud, spam, or harassment.</li>{" "}
-                <li>Misrepresenting an employer, candidate, or job opportunity.</li>{" "}
-                <li>Attempting to bypass security or usage limits.</li>{" "}
-              </ul>{" "}
-            </section>{" "}
-            <section className="terms-section" id="termination">
-              {" "}
-              <h2>8. Suspension and termination</h2>{" "}
-              <p>
-                {" "}
-                Access may be suspended or terminated if we reasonably believe that an account violates these
-                terms, creates risk, harms users, or misuses the platform.{" "}
-              </p>{" "}
-              <p>
-                {" "}
-                You may stop using the platform at any time. Account deletion and data retention may be
-                subject to applicable legal and operational requirements.{" "}
-              </p>{" "}
-            </section>{" "}
-            <section className="terms-section" id="disclaimer">
-              {" "}
-              <h2>9. Disclaimers</h2>{" "}
-              <p>
-                {" "}
-                The platform and its content are provided on an availability basis. To the extent allowed by
-                applicable law, VentrixCarros does not guarantee uninterrupted operation, error-free content,
-                specific career results, or employment outcomes.{" "}
-              </p>{" "}
-            </section>{" "}
+            {SECTIONS.map((s, i) => (
+              <section key={s.id} className="terms-section" id={s.id}>
+                <h2>
+                  {i + 1}. {s.title}
+                </h2>
+                {s.body.map((p) => (
+                  <p key={p.slice(0, 24)}>{p}</p>
+                ))}
+              </section>
+            ))}
             <section className="terms-section" id="contact">
-              {" "}
-              <h2>10. Contact</h2> <p> Questions about these Terms of Service can be sent to: </p>{" "}
+              <h2>{SECTIONS.length + 1}. Contact</h2>
+              <p>VentrixCareerOS – operated by Ventrix Technologies</p>
               <p>
-                {" "}
-                <a className="contact-link" href="mailto:legal@ventrixcarros.com">
-                  {" "}
-                  legal@ventrixcarros.com{" "}
-                </a>{" "}
-              </p>{" "}
-            </section>{" "}
-          </article>{" "}
-        </div>{" "}
-      </main>{" "}
+                Website: <a className="contact-link" href={site}>{site.replace(/^https?:\/\//, "")}</a>
+                <br />
+                Email:{" "}
+                <a className="contact-link" href={`mailto:${CONTACT_EMAIL}`}>
+                  {CONTACT_EMAIL}
+                </a>
+                <br />
+                Location: Hyderabad, Telangana, India.
+              </p>
+            </section>
+            <div className="notice-box">
+              By registering for or using VentrixCareerOS, you confirm that you have read and agree to these
+              Terms and Conditions.
+            </div>
+          </article>
+        </div>
+      </main>
       <footer className="site-footer">
-        {" "}
         <div className="container footer-content">
-          {" "}
-          <p> © 2026 VentrixCarros. All rights reserved. </p>{" "}
+          <p>© 2026 VentrixCareerOS. All rights reserved.</p>
           <div className="footer-links">
-            {" "}
-            <a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/contact">Contact</a>{" "}
-          </div>{" "}
-        </div>{" "}
-      </footer>{" "}
+            <a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/contact">Contact</a>
+          </div>
+        </div>
+      </footer>
     </>
   );
 }

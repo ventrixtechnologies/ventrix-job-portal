@@ -176,8 +176,8 @@ export default function Signup() {
                   <span>
                     {" "}
                     I agree to the{" "}
-                    <a href="/terms" target="_blank" rel="noopener">
-                      Terms of Service
+                    <a href="/terms-and-conditions" target="_blank" rel="noopener">
+                      Terms and Conditions
                     </a>{" "}
                     and{" "}
                     <a href="/privacy" target="_blank" rel="noopener">

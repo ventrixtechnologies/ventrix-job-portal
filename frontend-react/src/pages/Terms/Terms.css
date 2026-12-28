@@ -145,7 +145,8 @@
 
     .updated-date {
       color: var(--muted);
-      font-size: 0.7rem;
+      font-size: 0.85rem;
+      font-weight: 600;
       margin-top: 14px;
     }
 
@@ -180,7 +181,7 @@
       border-left: 2px solid transparent;
       color: var(--muted);
       display: block;
-      font-size: 0.7rem;
+      font-size: 0.85rem;
       padding: 7px 0 7px 10px;
     }
 
@@ -243,8 +244,10 @@
       border: 1px solid #bfdbfe;
       border-radius: 10px;
       color: var(--text);
-      font-size: 0.78rem;
-      margin-bottom: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0;
+      margin-top: 22px;
       padding: 14px;
     }
 

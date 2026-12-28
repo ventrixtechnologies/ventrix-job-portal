@@ -71,7 +71,7 @@ const COLUMNS = [
       ["Help center", "/help"],
       ["Contact us", "/contact"],
       ["Privacy policy", "/privacy"],
-      ["Terms of service", "/terms"],
+      ["Terms and conditions", "/terms-and-conditions"],
     ],
   ],
 ];
