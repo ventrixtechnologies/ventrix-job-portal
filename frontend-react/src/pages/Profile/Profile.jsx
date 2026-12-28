@@ -209,18 +209,18 @@ export default function Profile() {
                 {" "}
                 <div className="form-group full-width">
                   {" "}
-                  <label htmlFor="portfolio">Portfolio Website</label>{" "}
-                  <input type="url" id="portfolio" placeholder="https://yourportfolio.com" />{" "}
+                  <label htmlFor="portfolio">Portfolio Website <span className="optional-tag">(optional)</span></label>{" "}
+                  <input type="text" inputMode="url" id="portfolio" placeholder="https://yourportfolio.com" />{" "}
                 </div>{" "}
                 <div className="form-group">
                   {" "}
-                  <label htmlFor="linkedin">LinkedIn Profile</label>{" "}
-                  <input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" />{" "}
+                  <label htmlFor="linkedin">LinkedIn Profile <span className="optional-tag">(optional)</span></label>{" "}
+                  <input type="text" inputMode="url" id="linkedin" placeholder="https://linkedin.com/in/username" />{" "}
                 </div>{" "}
                 <div className="form-group">
                   {" "}
-                  <label htmlFor="github">GitHub Profile</label>{" "}
-                  <input type="url" id="github" placeholder="https://github.com/username" />{" "}
+                  <label htmlFor="github">GitHub Profile <span className="optional-tag">(optional)</span></label>{" "}
+                  <input type="text" inputMode="url" id="github" placeholder="https://github.com/username" />{" "}
                 </div>{" "}
               </div>{" "}
               <div className="form-actions">

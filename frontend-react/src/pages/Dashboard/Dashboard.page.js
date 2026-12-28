@@ -2,6 +2,7 @@
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
 import { fillCompanyLogo } from "../../companyLogo.js";
+import { calculateJobMatch } from "../../jobMatch.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -166,35 +167,6 @@ if (!response.ok || result.success === false) {
     }
         // Match jobs against the student's profile.
     // This is rule-based matching, not AI-generated matching.
-    function calculateJobMatch(job, skills, studentLocation) {
-      const jobText = [
-        job.title,
-        job.description,
-        job.requirements
-      ].join(" ").toLowerCase();
-
-      const matchedSkills = skills.filter((skill) =>
-        jobText.includes(skill.toLowerCase())
-      );
-
-      let score = skills.length
-        ? Math.round((matchedSkills.length / skills.length) * 80)
-        : 0;
-
-      if (
-        studentLocation &&
-        job.location &&
-        job.location.toLowerCase().includes(studentLocation.toLowerCase())
-      ) {
-        score += 20;
-      }
-
-      return {
-        score: Math.min(score, 100),
-        matchedSkills
-      };
-    }
-
     // Create the recommendations section
     function createRecommendationSection() {
       if (document.getElementById("liveRecommendations")) return;
@@ -243,13 +215,9 @@ if (!response.ok || result.success === false) {
           )
         : [];
 
-      const studentLocation = (
-        profile.location || ""
-      ).trim().toLowerCase();
-
       const recommendations = jobs.map((job) => ({
         job,
-        ...calculateJobMatch(job, skills, studentLocation)
+        ...calculateJobMatch(job, profile)
       }));
 
       recommendations.sort((a, b) => {

@@ -42,6 +42,17 @@ function isValidUrl(value, hostSuffix) {
   }
 }
 
+// Links are optional. Treats "-", "NA", "none" and similar as empty, and adds
+// https:// when someone types "linkedin.com/in/name" without it.
+const EMPTY_LINK = /^(-+|n\/?a|nil+|none|no|null|not available|nothing)$/i;
+function normalizeLink(value) {
+  if (typeof value !== "string") return value;
+  const link = value.trim();
+  if (!link || EMPTY_LINK.test(link)) return "";
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(link)) return link;
+  return "https://" + link.replace(/^\/+/, "");
+}
+
 function validateProfileFields(data) {
   const errors = {};
   const text = (key) => (typeof data[key] === "string" ? data[key].trim() : "");
@@ -86,11 +97,11 @@ function validateProfileFields(data) {
     ["githubUrl", "github.com", "Enter your GitHub link, e.g. https://github.com/your-name"],
   ];
   for (const [key, host, message] of urls) {
-    const value = text(key);
+    const value = normalizeLink(text(key));
     if (value && !isValidUrl(value, host)) errors[key] = message;
   }
 
   return errors;
 }
 
-module.exports = { validateProfileFields };
+module.exports = { validateProfileFields, normalizeLink };

@@ -1,6 +1,6 @@
 
 const express = require("express");
-const { validateProfileFields } = require("../services/profileValidation");
+const { validateProfileFields, normalizeLink } = require("../services/profileValidation");
 const multer = require("multer");
 const path = require("path");
 const fs = require("fs");
@@ -278,6 +278,10 @@ router.put("/me", async (req, res) => {
         message: "One or more profile fields are not editable.",
         fields: unknownFields
       });
+    }
+
+    for (const key of ["portfolioUrl", "linkedinUrl", "githubUrl"]) {
+      if (typeof body[key] === "string") body[key] = normalizeLink(body[key]);
     }
 
     const fieldErrors = validateProfileFields(body);

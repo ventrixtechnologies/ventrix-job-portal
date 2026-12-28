@@ -1,7 +1,7 @@
 // Page behaviour ported from frontend/profile.html.
 // It runs once after the page mounts. listen() and timers are cleaned up on unmount.
 import { API_ORIGIN } from "../../config.js";
-import { validateProfileFields } from "./profileValidation.js";
+import { validateProfileFields, normalizeLink } from "./profileValidation.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
@@ -437,6 +437,13 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     clearMessage();
 
     const data = readFormData();
+
+    // Links are optional; tidy what was typed (adds https:// when missing).
+    for (const key of ["portfolio", "linkedin", "github"]) {
+      data[key] = normalizeLink(data[key] || "");
+      const input = document.getElementById(key);
+      if (input) input.value = data[key];
+    }
 
     // Check every typed field before saving and show each problem under its field.
     const fieldErrors = validateProfileFields({
