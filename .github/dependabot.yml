@@ -1,0 +1,28 @@
+# Dependabot checks the packages every week and opens a pull request when
+# an update (or a security fix) is available.
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+    ignore:
+      # Prisma stays on 6.19.x until we plan the upgrade.
+      - dependency-name: "prisma"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "@prisma/client"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+  - package-ecosystem: "npm"
+    directory: "/frontend-react"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      timezone: "Asia/Kolkata"
+    open-pull-requests-limit: 5
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"

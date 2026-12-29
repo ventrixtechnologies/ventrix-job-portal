@@ -1,3 +1,4 @@
+const helmet = require("helmet");
 require("dotenv").config();
 
 const express = require("express");
@@ -38,6 +39,18 @@ const PORT = Number(process.env.PORT) || 5000;
 // Render (and most hosts) put the app behind one proxy. Trusting it makes
 // req.ip the visitor's real IP, which the rate limiters depend on.
 app.set("trust proxy", 1);
+
+// Standard security headers (HTTPS only, no sniffing, no framing, etc.).
+// Files and photos are shown on the website, which is on another domain,
+// so they are allowed to load cross-origin. This server only sends JSON and
+// files, so the page Content-Security-Policy belongs on the website itself.
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+    crossOriginEmbedderPolicy: false
+  })
+);
 
 // Allowed frontend origins
 const baseAllowedOrigins = [

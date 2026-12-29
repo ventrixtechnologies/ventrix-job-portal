@@ -404,21 +404,13 @@ router.get("/resume", async (req, res) => {
   }
 });
 
-// DELETE /api/v1/profile/resume (skills already added stay on the profile)
-router.delete("/resume", async (req, res) => {
-  try {
-    const prisma = req.app.locals.prisma;
-    const userId = req.auth.userId;
-    await prisma.profileResume.deleteMany({ where: { userId } });
-    await prisma.profile.updateMany({
-      where: { userId, resumeUrl: RESUME_PATH },
-      data: { resumeUrl: null }
-    });
-    return res.status(200).json({ success: true, message: "Resume removed." });
-  } catch (error) {
-    console.error("Profile resume delete failed:", error);
-    return res.status(500).json({ success: false, message: "Unable to remove your resume right now." });
-  }
+// DELETE /api/v1/profile/resume
+// The resume is required on the profile, so it can be replaced but not removed.
+router.delete("/resume", (req, res) => {
+  return res.status(400).json({
+    success: false,
+    message: "Your resume is required. Use Replace resume to upload a new one."
+  });
 });
 
 // DELETE /api/v1/profile/photo (back to initials)
@@ -473,6 +465,18 @@ router.put("/me", async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Please provide profile data."
+      });
+    }
+
+    // A resume is required before the profile can be saved.
+    const hasResume = await prisma.profileResume.findUnique({
+      where: { userId: req.auth.userId },
+      select: { id: true }
+    });
+    if (!hasResume) {
+      return res.status(400).json({
+        success: false,
+        message: "Please upload your resume before saving your profile."
       });
     }
 
