@@ -911,3 +911,29 @@
       text-decoration: underline;
       text-underline-offset: 3px;
     }
+
+/* Header buttons stay on one line on phones. */
+.dashboard-button {
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .header-actions {
+    gap: 8px;
+  }
+
+  .dashboard-button {
+    padding: 8px 10px;
+  }
+}
+
+/* Respect the hidden attribute (logged-out visitors do not see the profile icon). */
+.header-actions [hidden] {
+  display: none !important;
+}
+
+@media (max-width: 380px) {
+  .back-link {
+    display: none;
+  }
+}

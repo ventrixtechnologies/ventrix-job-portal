@@ -1288,3 +1288,18 @@
   font-size: 0.8rem;
   font-weight: 700;
 }
+
+@media (max-width: 360px) {
+  .header-actions {
+    gap: 6px;
+  }
+
+  .dashboard-button {
+    padding: 8px 9px;
+    white-space: nowrap;
+  }
+
+  .back-link {
+    display: none;
+  }
+}

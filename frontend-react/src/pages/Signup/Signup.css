@@ -522,3 +522,11 @@
       .social-buttons { grid-template-columns: 1fr; }
     }
   
+/* Social sign-in buttons: one line each, side by side only when they fit. */
+.social-buttons {
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+}
+
+.social-button {
+  white-space: nowrap;
+}
