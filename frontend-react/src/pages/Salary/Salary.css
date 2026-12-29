@@ -622,3 +622,8 @@
       .disclaimer { color:#555; }
     }
   
+/* Keep the Refresh button on one line on phones. */
+.history-head #refreshHistory {
+  white-space: nowrap;
+  flex-shrink: 0;
+}

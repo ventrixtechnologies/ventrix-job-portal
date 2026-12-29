@@ -1141,3 +1141,8 @@
       }
     }
   
+/* Keep the Refresh button on one line on phones. */
+.history-header .history-refresh {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
