@@ -2,19 +2,13 @@ const express = require("express");
 const path = require("path");
 const multer = require("multer");
 const hireIntegration = require("../services/hireIntegration");
+const { normalizeResumeFile } = require("../services/resumeFile");
 const {
   authenticateToken,
   authorizeRoles
 } = require("../middleware/authMiddleware");
 
 const router = express.Router();
-
-const RESUME_TYPES = {
-  ".pdf": ["application/pdf"],
-  ".doc": ["application/msword"],
-  ".docx": ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
-  ".txt": ["text/plain"],
-};
 
 // When no file is attached, send the resume saved on My profile, if there is one.
 async function savedProfileResume(prisma, userId) {
@@ -29,21 +23,25 @@ async function savedProfileResume(prisma, userId) {
 const resumeUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-  fileFilter: (req, file, callback) => {
-    const extension = path.extname(file.originalname || "").toLowerCase();
-    const allowed = RESUME_TYPES[extension];
-    if (!allowed || !allowed.includes(file.mimetype)) {
-      const error = new Error("Resume must be a PDF, DOC, DOCX or TXT file.");
-      error.status = 400;
-      return callback(error);
-    }
-    callback(null, true);
-  },
+  // The real type is checked from the file contents after upload, because
+  // phones often report a generic type such as application/octet-stream.
 });
 
 function optionalResume(req, res, next) {
   resumeUpload.single("resume")(req, res, (error) => {
-    if (!error) return next();
+    if (!error) {
+      if (req.file) {
+        const file = normalizeResumeFile(req.file);
+        if (!file) {
+          return res.status(400).json({
+            success: false,
+            message: "Resume must be a PDF, DOC, DOCX or TXT file.",
+          });
+        }
+        req.file = file;
+      }
+      return next();
+    }
     const status = error.code === "LIMIT_FILE_SIZE" ? 413 : error.status || 400;
     const message =
       error.code === "LIMIT_FILE_SIZE"

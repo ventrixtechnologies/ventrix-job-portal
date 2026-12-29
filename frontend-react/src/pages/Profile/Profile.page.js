@@ -761,7 +761,10 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
   async function uploadResume(file) {
     const lower = file.name.toLowerCase();
-    if (!lower.endsWith(".pdf") && !lower.endsWith(".docx")) {
+    const okType = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"].includes(file.type);
+    // Phones sometimes give files no extension; the server checks the real type.
+    const hasExtension = /\.[a-z0-9]{1,5}$/.test(lower);
+    if (hasExtension && !lower.endsWith(".pdf") && !lower.endsWith(".docx") && !okType) {
       resumeNote("Please choose a PDF or Word (.docx) file.", "error");
       return;
     }

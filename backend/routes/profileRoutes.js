@@ -91,6 +91,7 @@ function handlePhotoUpload(req, res, next) {
 }
 
 // Resume on My profile: PDF or DOCX, up to 5 MB, stored privately in the database.
+const { normalizeResumeFile } = require("../services/resumeFile");
 const RESUME_TYPES = {
   ".pdf": "application/pdf",
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
@@ -99,12 +100,6 @@ const RESUME_TYPES = {
 const resumeUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-  fileFilter: (req, file, callback) => {
-    if (!RESUME_TYPES[path.extname(file.originalname || "").toLowerCase()]) {
-      return callback(new Error("Please upload your resume as a PDF or Word (.docx) file."));
-    }
-    callback(null, true);
-  }
 });
 
 function handleResumeUpload(req, res, next) {
@@ -117,6 +112,19 @@ function handleResumeUpload(req, res, next) {
             ? "Resume must be smaller than 5 MB."
             : error.message
       });
+    }
+    // Phones can send a generic file type or a name with no extension, so
+    // the type is read from the file itself.
+    if (req.file) {
+      const file = normalizeResumeFile(req.file);
+      const extension = file && path.extname(file.originalname).toLowerCase();
+      if (!file || !RESUME_TYPES[extension]) {
+        return res.status(400).json({
+          success: false,
+          message: "Please upload your resume as a PDF or Word (.docx) file."
+        });
+      }
+      req.file = file;
     }
     next();
   });

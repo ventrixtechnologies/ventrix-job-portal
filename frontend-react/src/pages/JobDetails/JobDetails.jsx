@@ -31,6 +31,12 @@ function CompanyBadge({ job }) {
 }
 const MAX_RESUME_BYTES = 5 * 1024 * 1024;
 const RESUME_EXTENSIONS = [".pdf", ".doc", ".docx", ".txt"];
+const RESUME_MIME_TYPES = [
+  "application/pdf",
+  "application/msword",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "text/plain",
+];
 
 const JOB_TYPES = {
   FULL_TIME: "Full time",
@@ -221,8 +227,10 @@ export default function JobDetails() {
       setResume(null);
       return;
     }
-    const extension = file.name.slice(file.name.lastIndexOf(".")).toLowerCase();
-    if (!RESUME_EXTENSIONS.includes(extension)) {
+    // Phones sometimes give files no extension; the server checks the real type.
+    const dot = file.name.lastIndexOf(".");
+    const extension = dot > 0 ? file.name.slice(dot).toLowerCase() : "";
+    if (extension && !RESUME_EXTENSIONS.includes(extension) && !RESUME_MIME_TYPES.includes(file.type)) {
       setMessage({ type: "error", text: "Resume must be a PDF, DOC, DOCX or TXT file." });
       event.target.value = "";
       return;
@@ -465,7 +473,7 @@ export default function JobDetails() {
                         <input
                           id="resumeInput"
                           type="file"
-                          accept=".pdf,.doc,.docx,.txt"
+                          accept=".pdf,.doc,.docx,.txt,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"
                           onChange={pickResume}
                           className="jd-file"
                           aria-labelledby="resumeLabel"

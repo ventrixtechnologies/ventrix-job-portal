@@ -165,7 +165,7 @@ export default function Profile() {
                   </div>
                 </div>
                 <div className="resume-actions">
-                  <input type="file" id="resumeFileInput" accept=".pdf,.docx" hidden />
+                  <input type="file" id="resumeFileInput" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
                   <button type="button" className="button button-primary" id="resumeUploadButton">
                     Upload resume
                   </button>
