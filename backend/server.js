@@ -74,6 +74,28 @@ app.use(
 
 // Parse JSON request bodies
 app.use(express.json({ limit: "1mb" }));
+// Profile photos stored in the database. Public, like any profile picture,
+// so it can be shown in an <img> tag; the URL changes with each upload.
+app.get("/api/v1/profile-photos/:userId", async (req, res) => {
+  try {
+    const photo = await prisma.profilePhoto.findUnique({
+      where: { userId: String(req.params.userId || "") },
+      select: { mimeType: true, data: true, updatedAt: true }
+    });
+    if (!photo) return res.status(404).end();
+    res.set({
+      "Content-Type": photo.mimeType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+      "Cross-Origin-Resource-Policy": "cross-origin"
+    });
+    return res.send(Buffer.from(photo.data));
+  } catch (error) {
+    console.error("Profile photo read failed:", error.message);
+    return res.status(500).end();
+  }
+});
+
 // Serve uploaded profile photos
 app.use(
   "/uploads",

@@ -21,6 +21,8 @@ router.use(
   authorizeRoles("JOB_SEEKER")
 );
 
+// Old photos were saved on the server's disk, which is wiped whenever the
+// server restarts. New photos are stored in the database instead.
 const uploadDirectory = path.join(
   __dirname,
   "..",
@@ -28,32 +30,22 @@ const uploadDirectory = path.join(
   "profile-photos"
 );
 
-fs.mkdirSync(uploadDirectory, { recursive: true });
-
 const allowedMimeTypes = [
   "image/jpeg",
   "image/png",
   "image/webp"
 ];
 
-const storage = multer.diskStorage({
-  destination: (req, file, callback) => {
-    callback(null, uploadDirectory);
-  },
+const storage = multer.memoryStorage();
 
-  filename: (req, file, callback) => {
-    const extension = {
-      "image/jpeg": ".jpg",
-      "image/png": ".png",
-      "image/webp": ".webp"
-    }[file.mimetype];
-
-    callback(
-      null,
-      `${req.auth.userId}-${crypto.randomUUID()}${extension}`
-    );
-  }
-});
+// Checks the file really is a JPG, PNG or WEBP image.
+function imageTypeOf(buffer) {
+  if (!buffer || buffer.length < 12) return null;
+  if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) return "image/jpeg";
+  if (buffer.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
+  if (buffer.subarray(0, 4).toString("latin1") === "RIFF" && buffer.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
+  return null;
+}
 
 const photoUpload = multer({
   storage,
@@ -62,7 +54,8 @@ const photoUpload = multer({
     files: 1
   },
   fileFilter: (req, file, callback) => {
-    if (!allowedMimeTypes.includes(file.mimetype)) {
+    // Phones sometimes send a generic type; the real type is checked after upload.
+    if (!allowedMimeTypes.includes(file.mimetype) && !/^(image\/|application\/octet-stream$)/.test(file.mimetype || "")) {
       return callback(
         new Error("Only JPG, PNG and WEBP images are allowed.")
       );
@@ -254,8 +247,6 @@ router.get("/me", async (req, res) => {
 
 // POST /api/v1/profile/photo
 router.post("/photo", handlePhotoUpload, async (req, res) => {
-  let uploadedFilePath = null;
-
   try {
     if (!req.file) {
       return res.status(400).json({
@@ -264,53 +255,37 @@ router.post("/photo", handlePhotoUpload, async (req, res) => {
       });
     }
 
-    uploadedFilePath = req.file.path;
+    const mimeType = imageTypeOf(req.file.buffer);
+    if (!mimeType) {
+      return res.status(400).json({
+        success: false,
+        message: "Only JPG, PNG and WEBP images are allowed."
+      });
+    }
 
     const prisma = req.app.locals.prisma;
+    const userId = req.auth.userId;
 
-    const existingProfile = await prisma.profile.findUnique({
-      where: {
-        userId: req.auth.userId
-      }
+    await prisma.profilePhoto.upsert({
+      where: { userId },
+      create: { userId, mimeType, size: req.file.size, data: req.file.buffer },
+      update: { mimeType, size: req.file.size, data: req.file.buffer }
     });
 
-    const photoUrl =
-      `/uploads/profile-photos/${req.file.filename}`;
+    // "v" changes with every upload so browsers show the new photo at once.
+    const photoUrl = `/api/v1/profile-photos/${encodeURIComponent(userId)}?v=${Date.now()}`;
 
+    const existingProfile = await prisma.profile.findUnique({ where: { userId } });
     const profile = await prisma.profile.upsert({
-      where: {
-        userId: req.auth.userId
-      },
-
-      create: {
-        userId: req.auth.userId,
-        profilePicture: photoUrl
-      },
-
-      update: {
-        profilePicture: photoUrl
-      }
+      where: { userId },
+      create: { userId, profilePicture: photoUrl },
+      update: { profilePicture: photoUrl }
     });
 
+    // Remove an old photo file from disk, if one is still there.
     const oldPhoto = existingProfile?.profilePicture;
-
-    if (
-      oldPhoto &&
-      oldPhoto.startsWith("/uploads/profile-photos/")
-    ) {
-      const oldFilename = path.basename(oldPhoto);
-      const oldPath = path.join(uploadDirectory, oldFilename);
-
-      if (oldPath !== uploadedFilePath && fs.existsSync(oldPath)) {
-        fs.unlink(oldPath, (error) => {
-          if (error) {
-            console.error(
-              "Old profile photo cleanup failed:",
-              error.message
-            );
-          }
-        });
-      }
+    if (oldPhoto && oldPhoto.startsWith("/uploads/profile-photos/")) {
+      fs.unlink(path.join(uploadDirectory, path.basename(oldPhoto)), () => {});
     }
 
     return res.status(200).json({
@@ -319,136 +294,12 @@ router.post("/photo", handlePhotoUpload, async (req, res) => {
       profilePicture: profile.profilePicture,
       profile
     });
-
   } catch (error) {
     console.error("Profile photo upload failed:", error);
-
-    if (uploadedFilePath && fs.existsSync(uploadedFilePath)) {
-      fs.unlink(uploadedFilePath, () => {});
-    }
-
     return res.status(500).json({
       success: false,
-      message: "Unable to upload your profile photo."
+      message: "Unable to upload your profile photo right now."
     });
-  }
-});
-
-// POST /api/v1/profile/resume
-// Saves the resume and adds the skills found in it to the profile.
-router.post("/resume", handleResumeUpload, async (req, res) => {
-  try {
-    if (!req.file) {
-      return res.status(400).json({
-        success: false,
-        message: "Please choose your resume file."
-      });
-    }
-
-    let text;
-    try {
-      text = await readResumeText(req.file);
-    } catch (error) {
-      return res.status(400).json({ success: false, message: error.message });
-    }
-
-    const prisma = req.app.locals.prisma;
-    const userId = req.auth.userId;
-    const extension = path.extname(req.file.originalname).toLowerCase();
-    const fileName = path.basename(req.file.originalname).slice(-200);
-
-    const resume = await prisma.profileResume.upsert({
-      where: { userId },
-      create: {
-        userId,
-        fileName,
-        mimeType: RESUME_TYPES[extension],
-        size: req.file.size,
-        data: req.file.buffer
-      },
-      update: {
-        fileName,
-        mimeType: RESUME_TYPES[extension],
-        size: req.file.size,
-        data: req.file.buffer,
-        uploadedAt: new Date()
-      },
-      select: { fileName: true, size: true, uploadedAt: true }
-    });
-
-    const existing = await prisma.profile.findUnique({ where: { userId } });
-    const found = text ? extractSkillsFromText(text) : [];
-    const { skills, added } = mergeSkills(existing?.skills, found);
-
-    const profile = await prisma.profile.upsert({
-      where: { userId },
-      create: { userId, skills, resumeUrl: RESUME_PATH },
-      update: { skills, resumeUrl: RESUME_PATH }
-    });
-
-    let message;
-    if (!text) {
-      message = "Resume saved. We could not read the text in this file (it may be a scanned image), so please add your skills by hand.";
-    } else if (added.length) {
-      message = `Resume saved. Added ${added.length} skill${added.length === 1 ? "" : "s"} from your resume.`;
-    } else if (found.length) {
-      message = "Resume saved. Your profile already has the skills we found in it.";
-    } else {
-      message = "Resume saved. We could not spot any skills in it, so please add them by hand.";
-    }
-
-    return res.status(200).json({
-      success: true,
-      message,
-      resume: resumeInfo(resume),
-      addedSkills: added,
-      skills: profile.skills
-    });
-  } catch (error) {
-    console.error("Profile resume upload failed:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Unable to save your resume right now."
-    });
-  }
-});
-
-// GET /api/v1/profile/resume (download your own resume)
-router.get("/resume", async (req, res) => {
-  try {
-    const resume = await req.app.locals.prisma.profileResume.findUnique({
-      where: { userId: req.auth.userId }
-    });
-    if (!resume) {
-      return res.status(404).json({ success: false, message: "You have not uploaded a resume yet." });
-    }
-    const safeName = resume.fileName.replace(/[^\w.\- ]+/g, "_");
-    res.setHeader("Content-Type", resume.mimeType);
-    res.setHeader("Content-Length", resume.size);
-    res.setHeader("Content-Disposition", `attachment; filename="${safeName}"`);
-    res.setHeader("Cache-Control", "private, no-store");
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    return res.end(Buffer.from(resume.data));
-  } catch (error) {
-    console.error("Profile resume download failed:", error);
-    return res.status(500).json({ success: false, message: "Unable to download your resume right now." });
-  }
-});
-
-// DELETE /api/v1/profile/resume (skills already added stay on the profile)
-router.delete("/resume", async (req, res) => {
-  try {
-    const prisma = req.app.locals.prisma;
-    const userId = req.auth.userId;
-    await prisma.profileResume.deleteMany({ where: { userId } });
-    await prisma.profile.updateMany({
-      where: { userId, resumeUrl: RESUME_PATH },
-      data: { resumeUrl: null }
-    });
-    return res.status(200).json({ success: true, message: "Resume removed." });
-  } catch (error) {
-    console.error("Profile resume delete failed:", error);
-    return res.status(500).json({ success: false, message: "Unable to remove your resume right now." });
   }
 });
 
@@ -466,6 +317,8 @@ router.delete("/photo", async (req, res) => {
         where: { userId: req.auth.userId },
         data: { profilePicture: null }
       });
+
+      await prisma.profilePhoto.deleteMany({ where: { userId: req.auth.userId } });
 
       const oldPhoto = existing.profilePicture;
       if (oldPhoto.startsWith("/uploads/profile-photos/")) {
