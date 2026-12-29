@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import css from "./Dashboard.css?inline";
 import setupPage from "./Dashboard.page.js";
 import { SEEKER_LINKS } from "../../components/SeekerSidebar.jsx";
+import BellIcon from "../../components/BellIcon.jsx";
 
 // =====================================
 // FRAMER MOTION VARIANTS
@@ -176,7 +177,7 @@ export default function Dashboard() {
               aria-label="View notifications"
               {...hoverEffect}
             >
-              ♧ <span className="notification-dot"></span>
+              <BellIcon /> <span className="notification-dot"></span>
             </motion.a>
 
             <div className="user-menu">

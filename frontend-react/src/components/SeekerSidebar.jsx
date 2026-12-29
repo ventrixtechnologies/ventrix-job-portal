@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import { getToken, getUserRole } from "../auth.js";
 import "./SeekerSidebar.css";
 import SeekerTopbar from "./SeekerTopbar.jsx";
+import BellIcon from "./BellIcon.jsx";
 
 // The job seeker menu. The dashboard uses this same list, so the order is the
 // same on every page.
@@ -13,7 +14,7 @@ export const SEEKER_LINKS = [
   { href: "/dashboard#careerTools", icon: "✦", label: "AI career center" },
   { href: "/applications", icon: "▤", label: "Applications" },
   { href: "/saved-jobs", icon: "♡", label: "Saved jobs" },
-  { href: "/notifications", icon: "♧", label: "Notifications" },
+  { href: "/notifications", icon: <BellIcon />, label: "Notifications" },
   { href: "/settings", icon: "⚙", label: "Settings" },
   { href: "/help", icon: "?", label: "Help center" },
   { href: "/support", icon: "⚑", label: "Support tickets" },

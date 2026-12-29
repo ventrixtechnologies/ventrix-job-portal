@@ -4,6 +4,83 @@ import { API_ORIGIN } from "../../config.js";
 
 export default function setupPage({ navigate, listen, unlisten, timers }) {
 
+    // Settings menu: scroll to each section below the fixed top bar and
+    // highlight the section you are looking at.
+    const navLinks = [...document.querySelectorAll(".settings-nav-link")];
+    const navSections = navLinks
+      .map((link) => document.getElementById(link.getAttribute("href").slice(1)))
+      .filter(Boolean);
+
+    function headerOffset() {
+      // Use whichever top bar is showing (the page header on phones).
+      let bottom = 0;
+      document.querySelectorAll(".seeker-topbar, .site-header").forEach((bar) => {
+        const rect = bar.getBoundingClientRect();
+        const pos = getComputedStyle(bar).position;
+        if (rect.height > 0 && (pos === "fixed" || pos === "sticky")) {
+          bottom = Math.max(bottom, rect.bottom);
+        }
+      });
+      return bottom + 20;
+    }
+
+    function setActiveSection(id) {
+      navLinks.forEach((link) => {
+        const on = link.getAttribute("href") === "#" + id;
+        link.classList.toggle("active", on);
+        if (on) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    function scrollToSection(id, smooth = true) {
+      const section = document.getElementById(id);
+      if (!section) return;
+      const top = section.getBoundingClientRect().top + window.scrollY - headerOffset();
+      window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
+      setActiveSection(id);
+      // The page can shift a little while it scrolls, so check once it stops.
+      timers.setTimeout(() => {
+        const gap = section.getBoundingClientRect().top - headerOffset();
+        if (Math.abs(gap) > 4) window.scrollBy({ top: gap, behavior: "smooth" });
+      }, smooth ? 750 : 300);
+    }
+
+    let lockUntil = 0;
+    navLinks.forEach((link) => {
+      listen(link, "click", (event) => {
+        event.preventDefault();
+        const id = link.getAttribute("href").slice(1);
+        history.replaceState(null, "", "#" + id);
+        // Keep the clicked item highlighted while the page scrolls there.
+        lockUntil = Date.now() + 900;
+        scrollToSection(id);
+      });
+    });
+
+    function updateActiveOnScroll() {
+      if (Date.now() < lockUntil || !navSections.length) return;
+      const line = headerOffset() + 60;
+      let current = navSections[0].id;
+      navSections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= line) current = section.id;
+      });
+      // At the very bottom, the last section is the one in view.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = navSections[navSections.length - 1].id;
+      }
+      setActiveSection(current);
+    }
+
+    listen(window, "scroll", updateActiveOnScroll, { passive: true });
+
+    // Opening /settings#notifications goes straight to that section.
+    const startId = decodeURIComponent(location.hash.slice(1));
+    if (startId && navSections.some((section) => section.id === startId)) {
+      setActiveSection(startId);
+      timers.setTimeout(() => scrollToSection(startId, false), 400);
+    }
+
     const settingsName =
       document.getElementById("settingsName");
 

@@ -5,8 +5,8 @@ import BackToDashboard from "../../components/BackToDashboard.jsx";
 
 export default function Settings() {
   usePage({
-    title: "Settings | VentrixCarros",
-    description: "Manage your VentrixCarros account settings.",
+    title: "Settings | VentrixCareerOS",
+    description: "Manage your VentrixCareerOS account settings.",
     css,
     bodyClass: "",
     setup: setupPage,
@@ -19,9 +19,9 @@ export default function Settings() {
         {" "}
         <div className="container navbar">
           {" "}
-          <a href="/" className="logo" aria-label="VentrixCarros Home">
+          <a href="/" className="logo" aria-label="VentrixCareerOS Home">
             {" "}
-            <img src="/logo.png" alt="VentrixCarros Logo" className="logo-image" />{" "}
+            <img src="/logo.png" alt="VentrixCareerOS Logo" className="logo-image" />{" "}
           </a>{" "}
           <div className="header-actions">
             {" "}
@@ -56,7 +56,7 @@ export default function Settings() {
           <p className="eyebrow">Account management</p>{" "}
           <h1>
             {" "}
-            Control your <span>VentrixCarros experience.</span>{" "}
+            Control your <span>VentrixCareerOS experience.</span>{" "}
           </h1>{" "}
           <p>
             {" "}

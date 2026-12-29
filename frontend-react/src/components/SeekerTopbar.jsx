@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { API_ORIGIN } from "../config.js";
 import { getToken, clearSession } from "../auth.js";
 import "./SeekerTopbar.css";
+import BellIcon from "./BellIcon.jsx";
 
 function storedUser() {
   try {
@@ -82,7 +83,7 @@ export default function SeekerTopbar() {
 
       <div className="seeker-topbar-actions">
         <a href="/notifications" className="seeker-topbar-bell" aria-label="View notifications">
-          ♧
+          <BellIcon />
         </a>
 
         <a href="/profile" className="seeker-topbar-user" title="My profile">
