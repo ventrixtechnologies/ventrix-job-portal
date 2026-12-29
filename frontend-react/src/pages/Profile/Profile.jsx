@@ -145,11 +145,11 @@ export default function Profile() {
             <section className="form-card" id="resumeCard">
               <div className="form-card-header">
                 <h2>
-                  Resume <span className="optional-tag">(optional)</span>
+                  Resume <span className="required-tag">(required)</span>
                 </h2>
                 <p className="muted-text">
-                  Upload your resume and we will add the skills we find in it to your profile. It is
-                  also attached to your applications when you do not choose another file.
+                  Upload your resume to save your profile. We will add the skills we find in it to your
+                  profile, and attach it to your applications when you do not choose another file.
                 </p>
               </div>
               <div className="resume-row">

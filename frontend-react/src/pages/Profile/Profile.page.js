@@ -456,6 +456,18 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       if (input) input.value = data[key];
     }
 
+    // A resume is required before the profile can be saved.
+    if (!currentResume) {
+      clearFieldErrors();
+      const card = document.getElementById("resumeCard");
+      card?.classList.add("needs-resume");
+      resumeNote("Please upload your resume. It is required to save your profile.", "error");
+      showMessage("Please upload your resume before saving your profile.", "error");
+      card?.scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("resumeUploadButton")?.focus({ preventScroll: true });
+      return;
+    }
+
     // Check every typed field before saving and show each problem under its field.
     const fieldErrors = validateProfileFields({
       fullName: data.fullName,
@@ -735,7 +747,11 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       resumeUploadButton.textContent = "Upload resume";
     }
     resumeDownloadButton.hidden = !resume;
-    resumeRemoveButton.hidden = !resume;
+    resumeDownloadButton.style.display = resume ? "" : "none";
+    // The resume is required, so it can be replaced but not removed.
+    resumeRemoveButton.hidden = true;
+    resumeRemoveButton.style.display = "none";
+    if (resume) document.getElementById("resumeCard")?.classList.remove("needs-resume");
   }
 
   async function resumeRequest(method, body) {

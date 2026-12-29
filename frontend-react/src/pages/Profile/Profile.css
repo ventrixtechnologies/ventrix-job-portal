@@ -473,6 +473,16 @@
   font-weight: 600;
 }
 
+.required-tag {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+#resumeCard.needs-resume {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+}
+
 .optional-tag {
   color: #667085;
   font-weight: 500;
