@@ -2,26 +2,36 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./About.css?inline";
 import setupPage from "./About.page.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
+import { getToken, getUserRole } from "../../auth.js";
 
 export default function About() {
   usePage({
     title: "About Us | VentrixCarros",
-    description: "Learn about VentrixCarros and its mission to improve the job-search experience.",
+    description:
+      "Learn about VentrixCarros and its mission to improve the job-search experience.",
     css,
     bodyClass: "",
     setup: setupPage,
   });
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
       {" "}
-      <header className="site-header">
+      {/* Hidden rather than removed, because About.page.js uses these buttons. */}
+      <header className="site-header" hidden={isSeeker}>
         {" "}
         <div className="container navbar">
           {" "}
           <a href="/" className="logo" aria-label="VentrixCarros home">
             {" "}
-            <img src="/logo.png" alt="VentrixCarros" className="logo-image" />{" "}
+            <img
+              src="/logo.png"
+              alt="VentrixCarros"
+              className="logo-image"
+            />{" "}
           </a>{" "}
           <div className="header-actions">
             {" "}
@@ -32,7 +42,12 @@ export default function About() {
             <a href="/signup" className="dashboard-button" id="headerSignup">
               Create account
             </a>{" "}
-            <a href="/dashboard" className="dashboard-button" id="headerDashboard" hidden>
+            <a
+              href="/dashboard"
+              className="dashboard-button"
+              id="headerDashboard"
+              hidden
+            >
               Dashboard
             </a>{" "}
             <a
@@ -55,7 +70,8 @@ export default function About() {
                 aria-hidden="true"
               >
                 {" "}
-                <circle cx="12" cy="8" r="4"></circle> <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
+                <circle cx="12" cy="8" r="4"></circle>{" "}
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
               </svg>{" "}
             </a>{" "}
           </div>{" "}
@@ -74,8 +90,9 @@ export default function About() {
             </h1>{" "}
             <p>
               {" "}
-              VentrixCarros brings job discovery, AI career tools, and application management into one focused
-              workspace for people building their next opportunity.{" "}
+              VentrixCarros brings job discovery, AI career tools, and
+              application management into one focused workspace for people
+              building their next opportunity.{" "}
             </p>{" "}
             <div className="hero-actions">
               {" "}
@@ -111,11 +128,12 @@ export default function About() {
             {" "}
             <div className="section-heading">
               {" "}
-              <p className="eyebrow">What we do</p> <h2>One platform for your next move</h2>{" "}
+              <p className="eyebrow">What we do</p>{" "}
+              <h2>One platform for your next move</h2>{" "}
               <p>
                 {" "}
-                We help job seekers move from searching to preparing to applying with more clarity and
-                confidence.{" "}
+                We help job seekers move from searching to preparing to applying
+                with more clarity and confidence.{" "}
               </p>{" "}
             </div>{" "}
             <div className="mission-grid">
@@ -126,7 +144,11 @@ export default function About() {
                   ⌖
                 </div>{" "}
                 <h3>Discover better opportunities</h3>{" "}
-                <p> Find jobs based on your skills, experience, work style, and career goals. </p>{" "}
+                <p>
+                  {" "}
+                  Find jobs based on your skills, experience, work style, and
+                  career goals.{" "}
+                </p>{" "}
               </article>{" "}
               <article className="mission-card">
                 {" "}
@@ -136,8 +158,8 @@ export default function About() {
                 <h3>Prepare with AI support</h3>{" "}
                 <p>
                   {" "}
-                  Improve resumes, practice interviews, create cover letters, and build personalized career
-                  roadmaps.{" "}
+                  Improve resumes, practice interviews, create cover letters,
+                  and build personalized career roadmaps.{" "}
                 </p>{" "}
               </article>{" "}
               <article className="mission-card">
@@ -148,8 +170,8 @@ export default function About() {
                 <h3>Track your progress</h3>{" "}
                 <p>
                   {" "}
-                  Save jobs, manage applications, and keep your career activity organized in one
-                  dashboard.{" "}
+                  Save jobs, manage applications, and keep your career activity
+                  organized in one dashboard.{" "}
                 </p>{" "}
               </article>{" "}
             </div>{" "}
@@ -158,7 +180,8 @@ export default function About() {
             {" "}
             <div className="section-heading">
               {" "}
-              <p className="eyebrow">Our principles</p> <h2>Built around your progress</h2>{" "}
+              <p className="eyebrow">Our principles</p>{" "}
+              <h2>Built around your progress</h2>{" "}
             </div>{" "}
             <div className="values-grid">
               {" "}
@@ -170,8 +193,8 @@ export default function About() {
                   <h3>Clarity over complexity</h3>{" "}
                   <p>
                     {" "}
-                    Career decisions are already difficult. Our tools should make your next step easier to
-                    understand.{" "}
+                    Career decisions are already difficult. Our tools should
+                    make your next step easier to understand.{" "}
                   </p>{" "}
                 </div>{" "}
               </div>{" "}
@@ -183,8 +206,8 @@ export default function About() {
                   <h3>Useful AI, not empty automation</h3>{" "}
                   <p>
                     {" "}
-                    AI suggestions should be practical, explainable, and connected to your real career
-                    goals.{" "}
+                    AI suggestions should be practical, explainable, and
+                    connected to your real career goals.{" "}
                   </p>{" "}
                 </div>{" "}
               </div>{" "}
@@ -196,7 +219,8 @@ export default function About() {
                   <h3>Progress is personal</h3>{" "}
                   <p>
                     {" "}
-                    Everyone has different experience, priorities, timelines, and definitions of success.{" "}
+                    Everyone has different experience, priorities, timelines,
+                    and definitions of success.{" "}
                   </p>{" "}
                 </div>{" "}
               </div>{" "}
@@ -206,7 +230,11 @@ export default function About() {
                 <div>
                   {" "}
                   <h3>Keep learning and improving</h3>{" "}
-                  <p> Your profile, skills, resume, and career direction can grow with every step. </p>{" "}
+                  <p>
+                    {" "}
+                    Your profile, skills, resume, and career direction can grow
+                    with every step.{" "}
+                  </p>{" "}
                 </div>{" "}
               </div>{" "}
             </div>{" "}
@@ -215,8 +243,13 @@ export default function About() {
             {" "}
             <div className="section-heading">
               {" "}
-              <p className="eyebrow">Get in touch</p> <h2>We would love to hear from you</h2>{" "}
-              <p> Have a question, suggestion, or partnership idea? Send us a message. </p>{" "}
+              <p className="eyebrow">Get in touch</p>{" "}
+              <h2>We would love to hear from you</h2>{" "}
+              <p>
+                {" "}
+                Have a question, suggestion, or partnership idea? Send us a
+                message.{" "}
+              </p>{" "}
             </div>{" "}
             <div className="contact-grid">
               {" "}
@@ -225,8 +258,8 @@ export default function About() {
                 <h2>Contact information</h2>{" "}
                 <p>
                   {" "}
-                  Our team is here to help you understand the platform and make the most of your career
-                  tools.{" "}
+                  Our team is here to help you understand the platform and make
+                  the most of your career tools.{" "}
                 </p>{" "}
                 <ul className="contact-details">
                   {" "}
@@ -252,8 +285,9 @@ export default function About() {
                       {" "}
                       <strong>Location</strong>{" "}
                       <small>
-                        2nd floor, Hiline Complex, 205, Road No. 12, Sai Enclave, Bhola Nagar, Banjara Hills,
-                        Hyderabad, Telangana 500028
+                        2nd floor, Hiline Complex, 205, Road No. 12, Sai
+                        Enclave, Bhola Nagar, Banjara Hills, Hyderabad,
+                        Telangana 500028
                       </small>{" "}
                     </div>{" "}
                   </li>{" "}
@@ -262,7 +296,8 @@ export default function About() {
                     <span aria-hidden="true">◷</span>{" "}
                     <div>
                       {" "}
-                      <strong>Support hours</strong> <small>Monday–Friday, 9 AM–6 PM IST</small>{" "}
+                      <strong>Support hours</strong>{" "}
+                      <small>Monday–Friday, 9 AM–6 PM IST</small>{" "}
                     </div>{" "}
                   </li>{" "}
                   <li>
@@ -286,7 +321,8 @@ export default function About() {
               </article>{" "}
               <article className="contact-form-card">
                 {" "}
-                <h2>Send us a message</h2> <p> We usually respond within two business days. </p>{" "}
+                <h2>Send us a message</h2>{" "}
+                <p> We usually respond within two business days. </p>{" "}
                 <form className="contact-form" id="contactForm">
                   {" "}
                   <div className="contact-form-row">
@@ -308,11 +344,27 @@ export default function About() {
                       required
                     />{" "}
                   </div>{" "}
-                  <input type="text" id="contactSubject" name="subject" placeholder="Subject" required />{" "}
-                  <textarea id="contactMessage" name="message" placeholder="How can we help?" required />{" "}
+                  <input
+                    type="text"
+                    id="contactSubject"
+                    name="subject"
+                    placeholder="Subject"
+                    required
+                  />{" "}
+                  <textarea
+                    id="contactMessage"
+                    name="message"
+                    placeholder="How can we help?"
+                    required
+                  />{" "}
                   <button type="submit"> Send message </button>{" "}
                 </form>{" "}
-                <p className="form-message" id="formMessage" role="status" aria-live="polite">
+                <p
+                  className="form-message"
+                  id="formMessage"
+                  role="status"
+                  aria-live="polite"
+                >
                   {" "}
                   Thank you. Your message has been recorded.{" "}
                 </p>{" "}
@@ -327,7 +379,8 @@ export default function About() {
           {" "}
           <p>
             {" "}
-            © <span id="currentYear">2026</span> VentrixCarros. All rights reserved.{" "}
+            © <span id="currentYear">2026</span> VentrixCarros. All rights
+            reserved.{" "}
           </p>{" "}
           <nav className="footer-links" aria-label="Footer navigation">
             {" "}

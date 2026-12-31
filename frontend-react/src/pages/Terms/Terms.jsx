@@ -1,5 +1,6 @@
 import { usePage } from "../../hooks/usePage.js";
 import css from "./Terms.css?inline";
+import { getToken, getUserRole } from "../../auth.js";
 
 const UPDATED = "28 December 2026";
 
@@ -99,15 +100,23 @@ export default function Terms() {
   // The live address of this site, so the page never shows a placeholder.
   const site = typeof window !== "undefined" ? window.location.origin : "";
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
-      <header className="site-header">
+      <header className="site-header" hidden={isSeeker}>
         <div className="container navbar">
           <a href="/" className="logo" aria-label="VentrixCareerOS Home">
-            <img src="/logo.png" alt="VentrixCareerOS Logo" className="logo-image" />
+            <img
+              src="/logo.png"
+              alt="VentrixCareerOS Logo"
+              className="logo-image"
+            />
           </a>
           <nav className="header-links" aria-label="Legal navigation">
-            <a href="/about">About</a> <a href="/help">Help</a> <a href="/privacy">Privacy</a>{" "}
+            <a href="/about">About</a> <a href="/help">Help</a>{" "}
+            <a href="/privacy">Privacy</a>{" "}
             <a href="/dashboard" className="dashboard-link">
               Dashboard
             </a>
@@ -118,9 +127,10 @@ export default function Terms() {
         <div className="container">
           <h1>Terms and Conditions</h1>
           <p>
-            Welcome to VentrixCareerOS, a career and job-search platform operated by Ventrix Technologies.
-            These Terms and Conditions govern your access to and use of our website, applications and
-            services. By registering or using the platform, you agree to these terms.
+            Welcome to VentrixCareerOS, a career and job-search platform
+            operated by Ventrix Technologies. These Terms and Conditions govern
+            your access to and use of our website, applications and services. By
+            registering or using the platform, you agree to these terms.
           </p>
           <p className="updated-date">Last updated: {UPDATED}</p>
         </div>
@@ -151,7 +161,10 @@ export default function Terms() {
               <h2>{SECTIONS.length + 1}. Contact</h2>
               <p>VentrixCareerOS – operated by Ventrix Technologies</p>
               <p>
-                Website: <a className="contact-link" href={site}>{site.replace(/^https?:\/\//, "")}</a>
+                Website:{" "}
+                <a className="contact-link" href={site}>
+                  {site.replace(/^https?:\/\//, "")}
+                </a>
                 <br />
                 Email:{" "}
                 <a className="contact-link" href={`mailto:${CONTACT_EMAIL}`}>
@@ -162,8 +175,8 @@ export default function Terms() {
               </p>
             </section>
             <div className="notice-box">
-              By registering for or using VentrixCareerOS, you confirm that you have read and agree to these
-              Terms and Conditions.
+              By registering for or using VentrixCareerOS, you confirm that you
+              have read and agree to these Terms and Conditions.
             </div>
           </article>
         </div>
@@ -172,7 +185,8 @@ export default function Terms() {
         <div className="container footer-content">
           <p>© 2026 VentrixCareerOS. All rights reserved.</p>
           <div className="footer-links">
-            <a href="/about">About</a> <a href="/privacy">Privacy</a> <a href="/contact">Contact</a>
+            <a href="/about">About</a> <a href="/privacy">Privacy</a>{" "}
+            <a href="/contact">Contact</a>
           </div>
         </div>
       </footer>

@@ -2,26 +2,35 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./Salary.css?inline";
 import setupPage from "./Salary.page.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
+import { getToken, getUserRole } from "../../auth.js";
 
 export default function Salary() {
   usePage({
     title: "Salary Insights | VentrixCarros",
-    description: "Explore salary estimates and career insights with VentrixCarros.",
+    description:
+      "Explore salary estimates and career insights with VentrixCarros.",
     css,
     bodyClass: "",
     setup: setupPage,
   });
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
       {" "}
-      <header className="topbar">
+      <header className="topbar" hidden={isSeeker}>
         {" "}
         <div className="container nav">
           {" "}
           <a className="brand" href="/">
             {" "}
-            <img src="/logo.png" alt="Ventrix CareerOS" className="brand-logo" />{" "}
+            <img
+              src="/logo.png"
+              alt="Ventrix CareerOS"
+              className="brand-logo"
+            />{" "}
           </a>{" "}
           <div className="nav-actions">
             {" "}
@@ -44,7 +53,8 @@ export default function Salary() {
                 aria-hidden="true"
               >
                 {" "}
-                <circle cx="12" cy="8" r="4"></circle> <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
+                <circle cx="12" cy="8" r="4"></circle>{" "}
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
               </svg>{" "}
             </a>{" "}
           </div>{" "}
@@ -62,8 +72,9 @@ export default function Salary() {
           </h1>{" "}
           <p>
             {" "}
-            Explore an indicative salary range based on your target role, location and experience. Use the
-            insights to plan your skills and prepare for salary conversations.{" "}
+            Explore an indicative salary range based on your target role,
+            location and experience. Use the insights to plan your skills and
+            prepare for salary conversations.{" "}
           </p>{" "}
         </div>{" "}
       </section>{" "}
@@ -76,7 +87,9 @@ export default function Salary() {
             <h2 className="card-title" id="formTitle">
               Build your salary profile
             </h2>{" "}
-            <p className="card-subtitle">Add a few details to create your estimate.</p>{" "}
+            <p className="card-subtitle">
+              Add a few details to create your estimate.
+            </p>{" "}
             <form id="salaryForm">
               {" "}
               <div className="field">
@@ -116,7 +129,11 @@ export default function Salary() {
               <div className="field">
                 {" "}
                 <label>Experience level</label>{" "}
-                <div className="experience-grid" role="group" aria-label="Experience level">
+                <div
+                  className="experience-grid"
+                  role="group"
+                  aria-label="Experience level"
+                >
                   {" "}
                   <button
                     className="exp-btn active"
@@ -127,15 +144,30 @@ export default function Salary() {
                     {" "}
                     Entry level{" "}
                   </button>{" "}
-                  <button className="exp-btn" type="button" data-experience="1–2 years" aria-pressed="false">
+                  <button
+                    className="exp-btn"
+                    type="button"
+                    data-experience="1–2 years"
+                    aria-pressed="false"
+                  >
                     {" "}
                     1–2 years{" "}
                   </button>{" "}
-                  <button className="exp-btn" type="button" data-experience="3–5 years" aria-pressed="false">
+                  <button
+                    className="exp-btn"
+                    type="button"
+                    data-experience="3–5 years"
+                    aria-pressed="false"
+                  >
                     {" "}
                     3–5 years{" "}
                   </button>{" "}
-                  <button className="exp-btn" type="button" data-experience="5+ years" aria-pressed="false">
+                  <button
+                    className="exp-btn"
+                    type="button"
+                    data-experience="5+ years"
+                    aria-pressed="false"
+                  >
                     {" "}
                     5+ years{" "}
                   </button>{" "}
@@ -158,7 +190,8 @@ export default function Salary() {
               </button>{" "}
               <p className="form-note">
                 {" "}
-                Estimates are illustrative and should be validated against current job offers.{" "}
+                Estimates are illustrative and should be validated against
+                current job offers.{" "}
               </p>{" "}
             </form>{" "}
           </section>{" "}
@@ -177,18 +210,23 @@ export default function Salary() {
                 {" "}
                 <div>
                   {" "}
-                  <div className="empty-icon">₹</div> <h3>Your report starts here</h3>{" "}
+                  <div className="empty-icon">₹</div>{" "}
+                  <h3>Your report starts here</h3>{" "}
                   <p>
                     {" "}
-                    Complete your profile and select “Generate salary insights” to see an indicative salary
-                    range and practical career guidance.{" "}
+                    Complete your profile and select “Generate salary insights”
+                    to see an indicative salary range and practical career
+                    guidance.{" "}
                   </p>{" "}
                 </div>{" "}
               </div>{" "}
               <div className="loading" id="salaryLoading">
                 {" "}
-                <div className="spinner"></div> <strong>Preparing your AI salary estimate…</strong>{" "}
-                <p>Analyzing your selected role, location and experience.</p>{" "}
+                <div className="spinner"></div>{" "}
+                <strong>Preparing your AI salary estimate…</strong>{" "}
+                <p>
+                  Analyzing your selected role, location and experience.
+                </p>{" "}
               </div>{" "}
               <div className="results" id="salaryResults">
                 {" "}
@@ -200,7 +238,9 @@ export default function Salary() {
                   <div className="salary-role" id="salaryRole">
                     Frontend Developer
                   </div>{" "}
-                  <div className="salary-label">Indicative annual salary range</div>{" "}
+                  <div className="salary-label">
+                    Indicative annual salary range
+                  </div>{" "}
                   <div className="salary-number" id="salaryRange">
                     ₹4–8 LPA
                   </div>{" "}
@@ -214,7 +254,9 @@ export default function Salary() {
                   <article className="insight">
                     {" "}
                     <h3>Market perspective</h3>{" "}
-                    <p id="marketPosition">Your estimate will appear here.</p>{" "}
+                    <p id="marketPosition">
+                      Your estimate will appear here.
+                    </p>{" "}
                   </article>{" "}
                   <article className="insight">
                     {" "}
@@ -225,31 +267,47 @@ export default function Salary() {
                 <div className="skill-list" id="skillList"></div>{" "}
                 <div className="actions">
                   {" "}
-                  <button className="secondary-btn" id="saveInsights" type="button">
+                  <button
+                    className="secondary-btn"
+                    id="saveInsights"
+                    type="button"
+                  >
                     {" "}
                     Save report{" "}
                   </button>{" "}
-                  <button className="secondary-btn" id="downloadInsights" type="button">
+                  <button
+                    className="secondary-btn"
+                    id="downloadInsights"
+                    type="button"
+                  >
                     {" "}
                     Download PDF{" "}
                   </button>{" "}
-                  <button className="secondary-btn" id="editProfile" type="button">
+                  <button
+                    className="secondary-btn"
+                    id="editProfile"
+                    type="button"
+                  >
                     {" "}
                     Edit profile{" "}
                   </button>{" "}
                 </div>{" "}
                 <p className="disclaimer">
                   {" "}
-                  Important: this page provides AI-generated indicative planning ranges, not verified live
-                  market data or a guaranteed salary. Actual compensation varies by company, industry,
-                  interview performance and market conditions.{" "}
+                  Important: this page provides AI-generated indicative planning
+                  ranges, not verified live market data or a guaranteed salary.
+                  Actual compensation varies by company, industry, interview
+                  performance and market conditions.{" "}
                 </p>{" "}
               </div>{" "}
             </section>{" "}
             <section className="card comparison" id="comparisonSection" hidden>
               {" "}
               <h2>Related role benchmarks</h2>{" "}
-              <p>Illustrative ranges for adjacent roles at the selected experience level.</p>{" "}
+              <p>
+                Illustrative ranges for adjacent roles at the selected
+                experience level.
+              </p>{" "}
               <div className="comparison-grid" id="comparisonGrid"></div>{" "}
             </section>{" "}
             <section className="card history-card">
@@ -257,7 +315,11 @@ export default function Salary() {
               <div className="history-head">
                 {" "}
                 <h2>Saved salary reports</h2>{" "}
-                <button className="secondary-btn" id="refreshHistory" type="button">
+                <button
+                  className="secondary-btn"
+                  id="refreshHistory"
+                  type="button"
+                >
                   {" "}
                   Refresh history{" "}
                 </button>{" "}

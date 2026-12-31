@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { usePage } from "../../hooks/usePage.js";
 import { API_ORIGIN } from "../../config.js";
-import { getToken, rememberRedirect } from "../../auth.js";
+import { getToken, getUserRole, rememberRedirect } from "../../auth.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
-import jobsCss from "../Jobs/Jobs.css?inline";
 import css from "./Support.css?inline";
 
 const API_BASE = API_ORIGIN + "/api/v1";
@@ -31,7 +30,13 @@ const STATUS = {
   closed: ["Closed", "closed"],
 };
 
-const EMPTY = { category: "", priority: "medium", subject: "", phone: "", description: "" };
+const EMPTY = {
+  category: "",
+  priority: "medium",
+  subject: "",
+  phone: "",
+  description: "",
+};
 
 async function api(path, options = {}) {
   const token = getToken();
@@ -45,11 +50,15 @@ async function api(path, options = {}) {
       },
     });
   } catch {
-    throw new Error("Cannot connect to the server. Please try again in a moment.");
+    throw new Error(
+      "Cannot connect to the server. Please try again in a moment.",
+    );
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success === false) {
-    const error = new Error(data.message || `Request failed (${response.status}).`);
+    const error = new Error(
+      data.message || `Request failed (${response.status}).`,
+    );
     error.status = response.status;
     throw error;
   }
@@ -72,12 +81,14 @@ function formatDate(value) {
 export default function Support() {
   usePage({
     title: "Support tickets | VentrixCareerOS",
-    description: "Submit a support ticket and follow our replies on VentrixCareerOS.",
-    css: jobsCss + css,
+    description:
+      "Submit a support ticket and follow our replies on VentrixCareerOS.",
+    css,
     bodyClass: "",
     setup: null,
   });
 
+  const isSeeker = getUserRole() === "JOB_SEEKER";
   const [form, setForm] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
@@ -109,19 +120,31 @@ export default function Support() {
     loadTickets();
   }, []);
 
-  const set = (name) => (event) => setForm((value) => ({ ...value, [name]: event.target.value }));
+  const set = (name) => (event) =>
+    setForm((value) => ({ ...value, [name]: event.target.value }));
 
   async function submit(event) {
     event.preventDefault();
     setMessage(null);
-    if (!form.category) return setMessage({ type: "error", text: "Please choose what your ticket is about." });
-    if (form.subject.trim().length < 4) return setMessage({ type: "error", text: "Please add a short subject." });
+    if (!form.category)
+      return setMessage({
+        type: "error",
+        text: "Please choose what your ticket is about.",
+      });
+    if (form.subject.trim().length < 4)
+      return setMessage({ type: "error", text: "Please add a short subject." });
     if (form.description.trim().length < 10) {
-      return setMessage({ type: "error", text: "Please describe the problem in at least 10 characters." });
+      return setMessage({
+        type: "error",
+        text: "Please describe the problem in at least 10 characters.",
+      });
     }
     setBusy(true);
     try {
-      const data = await api("/support/tickets", { method: "POST", body: JSON.stringify(form) });
+      const data = await api("/support/tickets", {
+        method: "POST",
+        body: JSON.stringify(form),
+      });
       setMessage({ type: "success", text: data.message });
       setForm(EMPTY);
       setTickets((list) => [data.ticket, ...(list || [])]);
@@ -134,10 +157,11 @@ export default function Support() {
 
   return (
     <>
-      <header className="site-header">
-        <div className="container navbar">
-          <a href="/" aria-label="VentrixCareerOS Home">
-            <img src="/logo.png" alt="VentrixCareerOS Logo" className="logo-image" />
+      {/* Job seekers get the top bar from SeekerSidebar; others see this header. */}
+      {!isSeeker && (
+        <header className="site-header">
+          <a href="/" className="logo" aria-label="Ventrix CareerOS home">
+            Ventrix CareerOS
           </a>
           <nav className="header-actions">
             <BackToDashboard className="header-link" homeLabel="Home" />
@@ -145,14 +169,17 @@ export default function Support() {
               Dashboard
             </a>
           </nav>
-        </div>
-      </header>
+        </header>
+      )}
 
       <main className="support-page">
         <div className="container">
           <div className="support-head">
             <h1>Support tickets</h1>
-            <p>Tell us what went wrong. Our team gets your ticket straight away and replies by email.</p>
+            <p>
+              Tell us what went wrong. Our team gets your ticket straight away
+              and replies by email.
+            </p>
           </div>
 
           <div className="support-layout">
@@ -162,7 +189,12 @@ export default function Support() {
                 <div className="support-row">
                   <label>
                     What is it about?
-                    <select id="ticketCategory" value={form.category} onChange={set("category")} required>
+                    <select
+                      id="ticketCategory"
+                      value={form.category}
+                      onChange={set("category")}
+                      required
+                    >
                       <option value="">Choose a topic</option>
                       {CATEGORIES.map((c) => (
                         <option key={c} value={c}>
@@ -173,7 +205,11 @@ export default function Support() {
                   </label>
                   <label>
                     How urgent is it?
-                    <select id="ticketPriority" value={form.priority} onChange={set("priority")}>
+                    <select
+                      id="ticketPriority"
+                      value={form.priority}
+                      onChange={set("priority")}
+                    >
                       {PRIORITIES.map(([v, l]) => (
                         <option key={v} value={v}>
                           {l}
@@ -219,12 +255,20 @@ export default function Support() {
                 </label>
 
                 {message && (
-                  <div className={`support-message ${message.type}`} role="status">
+                  <div
+                    className={`support-message ${message.type}`}
+                    role="status"
+                  >
                     {message.text}
                   </div>
                 )}
 
-                <button type="submit" id="submitTicket" className="support-button" disabled={busy}>
+                <button
+                  type="submit"
+                  id="submitTicket"
+                  className="support-button"
+                  disabled={busy}
+                >
                   {busy ? "Sending…" : "Submit ticket"}
                 </button>
               </form>
@@ -232,22 +276,34 @@ export default function Support() {
 
             <section className="support-card" aria-labelledby="myTicketsTitle">
               <h2 id="myTicketsTitle">Your tickets</h2>
-              {tickets === null && <p className="support-muted">Loading your tickets…</p>}
-              {listError && <p className="support-message error">{listError}</p>}
+              {tickets === null && (
+                <p className="support-muted">Loading your tickets…</p>
+              )}
+              {listError && (
+                <p className="support-message error">{listError}</p>
+              )}
               {tickets && tickets.length === 0 && !listError && (
-                <p className="support-muted">You haven't sent any tickets yet. New tickets show here.</p>
+                <p className="support-muted">
+                  You haven't sent any tickets yet. New tickets show here.
+                </p>
               )}
               <ul className="ticket-list" id="ticketList">
                 {(tickets || []).map((t) => {
-                  const [statusText, tone] = STATUS[t.status] || [t.status, "waiting"];
+                  const [statusText, tone] = STATUS[t.status] || [
+                    t.status,
+                    "waiting",
+                  ];
                   return (
                     <li key={t.id} className="ticket-item">
                       <div className="ticket-top">
                         <strong>{t.subject}</strong>
-                        <span className={`ticket-status ${tone}`}>{statusText}</span>
+                        <span className={`ticket-status ${tone}`}>
+                          {statusText}
+                        </span>
                       </div>
                       <p className="ticket-meta">
-                        {t.ticketNumber} · {t.category} · {formatDate(t.createdAt)}
+                        {t.ticketNumber} · {t.category} ·{" "}
+                        {formatDate(t.createdAt)}
                       </p>
                       <p className="ticket-text">{t.description}</p>
                       {t.adminReply && (

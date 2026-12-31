@@ -1,169 +1,248 @@
-/* Job seeker sidebar shown on pages other than the dashboard. */
+/* Job seeker top bar shown on pages other than the dashboard. */
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap");
+
 :root {
-  --seeker-sidebar-width: 240px;
+  --seeker-navy: #181245;
+  --seeker-lime: #d4ff4f;
+  --seeker-bg: #eeecfd;
 }
 
 html[data-seeker-sidebar] body {
-  padding-left: var(--seeker-sidebar-width);
+  padding-top: 90px;
+  background: var(--seeker-bg);
 }
 
-.seeker-sidebar {
+/* Stays fixed at the top. Content fades out as it scrolls underneath. */
+.seeker-header-wrap {
   position: fixed;
   top: 0;
   left: 0;
-  bottom: 0;
+  right: 0;
   z-index: 1100;
-  width: var(--seeker-sidebar-width);
-  padding: 30px 16px 24px;
-  overflow-y: auto;
-  color: #cbd5e1;
-  background:
-    radial-gradient(circle at 10% 0%, rgba(37, 99, 235, 0.24), transparent 34%),
-    linear-gradient(180deg, #0b1935 0%, #081329 100%);
-  border-right: 1px solid rgba(255, 255, 255, 0.06);
-  font-family: Inter, system-ui, sans-serif;
-  box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: #334766 transparent;
+  padding: 18px 32px 12px;
+  background: linear-gradient(var(--seeker-bg) 65%, rgba(238, 236, 253, 0));
 }
 
-.seeker-sidebar * {
-  box-sizing: border-box;
-}
-
-.seeker-sidebar-label {
-  margin: 0 0 16px;
-  padding: 0 12px;
-  color: #8da4c5;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-.seeker-sidebar-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.seeker-sidebar-link {
+.seeker-header {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 13px;
-  min-height: 44px;
-  padding: 10px 13px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  color: #a9b9d1;
-  font-size: 14px;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1208px;
+  min-height: 56px;
+  margin: 0 auto;
+  padding: 8px 14px 8px 22px;
+  border-radius: 999px;
+  background: var(--seeker-navy);
+  color: #fff;
+}
+
+.seeker-header,
+.seeker-header *,
+.seeker-tab-bar,
+.seeker-tab-bar * {
+  box-sizing: border-box;
+  font-family: "Sora", "Segoe UI", Arial, sans-serif;
+}
+
+.seeker-logo {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.seeker-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.seeker-nav-link,
+.seeker-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.seeker-nav-link:hover,
+.seeker-more-toggle:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.seeker-nav-link.active,
+.seeker-more-toggle.active {
+  background: var(--seeker-lime);
+  color: var(--seeker-navy);
+}
+
+.seeker-nav-icon {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+}
+
+.seeker-more {
+  position: relative;
+}
+
+.seeker-more-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 1101;
+  display: none;
+  flex-direction: column;
+  min-width: 190px;
+  padding: 8px;
+  border-radius: 20px;
+  background: var(--seeker-navy);
+  box-shadow: 0 18px 36px rgba(24, 18, 69, 0.3);
+}
+
+.seeker-more.is-open .seeker-more-list {
+  display: flex;
+}
+
+.seeker-more-list a {
+  padding: 10px 14px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 13px;
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
-.seeker-sidebar-link:hover {
-  color: #fff;
-  background: rgba(255, 255, 255, 0.075);
-  border-color: rgba(255, 255, 255, 0.07);
-  transform: translateX(3px);
+.seeker-more-list a:hover {
+  background: rgba(255, 255, 255, 0.1);
 }
 
-.seeker-sidebar-link.active {
-  color: #fff;
-  background: linear-gradient(110deg, rgba(37, 99, 235, 0.95), rgba(79, 70, 229, 0.85));
-  border-color: rgba(147, 197, 253, 0.2);
-  box-shadow: 0 7px 18px rgba(37, 99, 235, 0.22);
+.seeker-more-list a[aria-current="page"] {
+  background: var(--seeker-lime);
+  color: var(--seeker-navy);
 }
 
-.seeker-sidebar-link:focus-visible,
-.seeker-sidebar-toggle:focus-visible {
-  outline: 2px solid #60a5fa;
+.seeker-header a:focus-visible,
+.seeker-header button:focus-visible,
+.seeker-tab-bar a:focus-visible {
+  outline: 3px solid #f59e0b;
   outline-offset: 2px;
 }
 
-.seeker-sidebar-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  font-size: 17px;
-}
-
-.seeker-sidebar-toggle,
-.seeker-sidebar-backdrop {
+.seeker-menu-toggle,
+.seeker-tab-bar {
   display: none;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   html[data-seeker-sidebar] body {
-    padding-left: 0;
+    padding-top: 82px;
+    padding-bottom: 90px;
   }
 
-  .seeker-sidebar {
-    transform: translateX(-105%);
-    transition: transform 0.25s ease;
-    box-shadow: 20px 0 50px rgba(5, 10, 48, 0.3);
+  .seeker-header-wrap {
+    padding: 14px 14px 10px;
   }
 
-  .seeker-sidebar.is-open {
-    transform: translateX(0);
-  }
-
-  .seeker-sidebar-toggle {
-    position: fixed;
-    left: 16px;
-    bottom: 16px;
-    z-index: 1090;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 11px 16px;
+  .seeker-menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
     border: 0;
-    border-radius: 999px;
-    background: #0b1935;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
     color: #fff;
-    font: inherit;
-    font-size: 14px;
-    font-weight: 700;
-    box-shadow: 0 10px 28px rgba(5, 10, 48, 0.3);
+    font-size: 17px;
     cursor: pointer;
   }
 
-  .seeker-sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1095;
-    display: block;
-    background: rgba(5, 10, 48, 0.35);
-  }
-}
-
-/* On phones the toggle is a small round button so it covers less of the page. */
-@media (max-width: 600px) {
-  .seeker-sidebar-toggle {
-    justify-content: center;
-    width: 46px;
-    height: 46px;
-    padding: 0;
-    font-size: 18px;
-  }
-
-  .seeker-sidebar-toggle-text {
+  .seeker-nav {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    max-height: calc(100vh - 180px);
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 24px;
+    background: var(--seeker-navy);
+    box-shadow: 0 18px 36px rgba(24, 18, 69, 0.3);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .seeker-sidebar,
-  .seeker-sidebar-link {
-    transition: none;
+  .seeker-nav.is-open {
+    display: flex;
+  }
+
+  /* In the small-screen menu, "More" links are simply listed. */
+  .seeker-more-toggle {
+    display: none;
+  }
+
+  .seeker-more-list {
+    position: static;
+    display: flex;
+    padding: 0;
+    box-shadow: none;
+  }
+
+  .seeker-tab-bar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 1090;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    padding: 8px 6px;
+    border-radius: 24px;
+    background: var(--seeker-navy);
+    box-shadow: 0 12px 30px rgba(24, 18, 69, 0.3);
+  }
+
+  .seeker-tab-bar a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 6px 0;
+    border-radius: 16px;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: normal;
+    text-decoration: none;
+  }
+
+  .seeker-tab-bar svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .seeker-tab-bar a.active {
+    background: var(--seeker-lime);
+    color: var(--seeker-navy);
   }
 }

@@ -1,842 +1,319 @@
-
-
-    :root {
-
-      --primary: #2563eb;
-
-      --primary-dark: #1d4ed8;
-
-      --dark: #111827;
-
-      --text: #344054;
-
-      --muted: #667085;
-
-      --white: #ffffff;
-
-      --surface: #f8fafc;
-
-      --border: #e4e7ec;
-
-      --light-blue: #eff6ff;
-
-      --green: #16a34a;
-
-      --orange: #ea580c;
-
-      --purple: #7c3aed;
-
-      --red: #dc2626;
-
-      --radius: 14px;
-
-      --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-
-    }
-
-
-
-    * {
-
-      box-sizing: border-box;
-
-      margin: 0;
-
-      padding: 0;
-
-    }
-
-
-
-    html {
-
-      scroll-behavior: smooth;
-
-    }
-
-
-
-    body {
-
-      background: var(--surface);
-
-      color: var(--text);
-
-      font-family:
-
-        Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-
-        "Segoe UI", sans-serif;
-
-      line-height: 1.6;
-
-    }
-
-
-
-    a {
-
-      color: inherit;
-
-      text-decoration: none;
-
-    }
-
-
-
-    button {
-
-      font: inherit;
-
-      cursor: pointer;
-
-    }
-
-
-
-    .container {
-
-      margin: 0 auto;
-
-      max-width: 1100px;
-
-      padding: 0 24px;
-
-      width: 100%;
-
-    }
-    .site-header {
-
-      background: var(--white);
-
-      border-bottom: 1px solid var(--border);
-
-      position: sticky;
-
-      top: 0;
-
-      z-index: 20;
-
-    }
-    .navbar {
-
-      align-items: center;
-
-      display: flex;
-
-      justify-content: space-between;
-
-      min-height: 76px;
-
-    }
-
-
-
-    .logo {
-
-      align-items: center;
-
-      color: var(--dark);
-
-      display: inline-flex;
-
-      gap: 9px;
-
-    }
-
-
-
-    .logo-image {
-
-      display: block;
-
-      height: 70px;
-
-      width: auto;
-
-      max-width: 180px;
-
-      object-fit: contain;
-
-    }
-
-
-
-    
-    .site-header .container {
-
-      max-width: none;
-
-      padding-left: 27px;
-
-      
-      padding-right: max(24px, calc((100% - 1100px) / 2 + 24px));
-
-    }
-
-
-
-    .site-header .logo {
-
-      margin-left: 0;
-
-    }
-
-
-
-   
-    .site-header .logo-image {
-
-      height: 80px;
-
-      max-width: 200px;
-
-      margin: -4px 0 -4px 60px;
-      mix-blend-mode: multiply;
-
-    }
-    .header-actions {
-
-      align-items: center;
-
-      display: flex;
-
-      gap: 12px;
-
-    }
-
-
-
-    .back-link {
-
-      color: var(--muted);
-
-      font-size: 0.8rem;
-
-      font-weight: 700;
-
-    }
-
-
-
-    .back-link:hover {
-
-      color: var(--primary);
-
-    }
-
-
-
-    .dashboard-button {
-
-      background: var(--light-blue);
-
-      border-radius: 8px;
-
-      color: var(--primary);
-
-      font-size: 0.78rem;
-
-      font-weight: 700;
-
-      padding: 9px 13px;
-
-    }
-
-
-
-    .dashboard-button:hover {
-
-      background: #dbeafe;
-
-    }
-
-    .profile-icon {
-
-      align-items: center;
-
-      background: var(--light-blue);
-
-      border: 1px solid #dbeafe;
-
-      border-radius: 50%;
-
-      color: var(--primary);
-
-      display: inline-flex;
-
-      flex-shrink: 0;
-
-      height: 40px;
-
-      justify-content: center;
-
-      transition:
-
-        background 0.2s ease,
-
-        color 0.2s ease,
-
-        transform 0.2s ease;
-
-      width: 40px;
-
-    }
-
-
-
-    .profile-icon:hover {
-
-      background: var(--primary);
-
-      color: var(--white);
-
-      transform: translateY(-1px);
-
-    }
-
-
-
-    .profile-icon svg {
-
-      display: block;
-
-      height: 22px;
-
-      width: 22px;
-
-    }
-
-
-
-    .page-hero {
-
-      background:
-
-        radial-gradient(
-
-          circle at 85% 10%,
-
-          rgba(147, 197, 253, 0.42),
-
-          transparent 28%
-
-        ),
-
-        linear-gradient(135deg, #eff6ff, #ffffff);
-
-      padding: 55px 0 42px;
-
-    }
-
-
-
-    .eyebrow {
-
-      color: var(--primary);
-
-      font-size: 0.73rem;
-
-      font-weight: 800;
-
-      letter-spacing: 0.13em;
-
-      margin-bottom: 10px;
-
-      text-transform: uppercase;
-
-    }
-
-
-
-    .page-hero h1 {
-
-      color: var(--dark);
-
-      font-size: clamp(2rem, 5vw, 3.5rem);
-
-      letter-spacing: -0.06em;
-
-      line-height: 1.1;
-
-    }
-
-
-
-    .page-hero h1 span {
-
-      color: var(--primary);
-
-    }
-
-
-
-    .page-hero p {
-
-      color: var(--muted);
-
-      margin-top: 13px;
-
-      max-width: 650px;
-
-    }
-
-    .notifications-main {
-
-      padding: 35px 0 70px;
-
-    }
-
-
-
-    .notifications-toolbar {
-
-      align-items: center;
-
-      display: flex;
-
-      justify-content: space-between;
-
-      margin-bottom: 18px;
-
-    }
-
-
-
-    .notifications-toolbar h2 {
-
-      color: var(--dark);
-
-      font-size: 1.3rem;
-
-    }
-
-
-
-    .notifications-toolbar p {
-
-      color: var(--muted);
-
-      font-size: 0.75rem;
-
-      margin-top: 4px;
-
-    }
-
-
-
-    .mark-all-button {
-
-      background: var(--white);
-
-      border: 1px solid var(--border);
-
-      border-radius: 8px;
-
-      color: var(--primary);
-
-      font-size: 0.74rem;
-
-      font-weight: 700;
-
-      padding: 9px 12px;
-
-    }
-
-
-
-    .mark-all-button:hover {
-
-      background: var(--light-blue);
-
-      border-color: #bfdbfe;
-
-    }
-
-
-
-    .notification-card {
-
-      background: var(--white);
-
-      border: 1px solid var(--border);
-
-      border-radius: var(--radius);
-
-      overflow: hidden;
-
-    }
-
-
-
-    .notification-group-title {
-
-      background: #f8fafc;
-
-      border-bottom: 1px solid var(--border);
-
-      color: var(--muted);
-
-      font-size: 0.68rem;
-
-      font-weight: 800;
-
-      letter-spacing: 0.08em;
-
-      padding: 13px 18px;
-
-      text-transform: uppercase;
-
-    }
-
-
-
-    .notification-item {
-
-      align-items: flex-start;
-
-      border-bottom: 1px solid var(--border);
-
-      display: flex;
-
-      gap: 13px;
-
-      padding: 18px;
-
-      transition: background 0.2s ease;
-
-    }
-
-
-
-    .notification-item:last-child {
-
-      border-bottom: 0;
-
-    }
-
-
-
-    .notification-item.unread {
-
-      background: #fafdff;
-
-    }
-
-
-
-    .notification-item:hover {
-
-      background: var(--light-blue);
-
-    }
-
-
-
-    .notification-icon {
-
-      align-items: center;
-
-      border-radius: 10px;
-
-      display: flex;
-
-      flex-shrink: 0;
-
-      font-size: 1rem;
-
-      height: 40px;
-
-      justify-content: center;
-
-      width: 40px;
-
-    }
-
-
-
-    .blue-icon {
-
-      background: #dbeafe;
-
-      color: var(--primary);
-
-    }
-
-
-
-    .green-icon {
-
-      background: #dcfce7;
-
-      color: var(--green);
-
-    }
-
-
-
-    .orange-icon {
-
-      background: #ffedd5;
-
-      color: var(--orange);
-
-    }
-
-
-
-    .purple-icon {
-
-      background: #ede9fe;
-
-      color: var(--purple);
-
-    }
-
-
-
-    .notification-content {
-
-      flex: 1;
-
-      min-width: 0;
-
-    }
-
-
-
-    .notification-content h3 {
-
-      color: var(--dark);
-
-      font-size: 0.82rem;
-
-    }
-
-
-
-    .notification-content p {
-
-      color: var(--muted);
-
-      font-size: 0.73rem;
-
-      margin-top: 4px;
-
-    }
-
-
-
-    .notification-time {
-
-      color: #98a2b3;
-
-      display: block;
-
-      font-size: 0.65rem;
-
-      margin-top: 7px;
-
-    }
-
-
-
-    .unread-dot {
-
-      background: var(--primary);
-
-      border-radius: 50%;
-
-      height: 7px;
-
-      margin-top: 6px;
-
-      width: 7px;
-
-    }
-
-
-
-    .empty-state {
-
-      background: var(--white);
-
-      border: 1px solid var(--border);
-
-      border-radius: var(--radius);
-
-      color: var(--muted);
-
-      display: none;
-
-      padding: 45px;
-
-      text-align: center;
-
-    }
-
-
-
-    .empty-state.show {
-
-      display: block;
-
-    }
-
-
-
-    .empty-state-icon {
-
-      align-items: center;
-
-      background: var(--light-blue);
-
-      border-radius: 50%;
-
-      color: var(--primary);
-
-      display: flex;
-
-      font-size: 1.5rem;
-
-      height: 60px;
-
-      justify-content: center;
-
-      margin: 0 auto 14px;
-
-      width: 60px;
-
-    }
-
-
-
-    .empty-state h3 {
-
-      color: var(--dark);
-
-      font-size: 1rem;
-
-    }
-
-
-
-    .empty-state p {
-
-      font-size: 0.75rem;
-
-      margin-top: 5px;
-
-    }
-
-
-
-    @media (max-width: 600px) {
-
-      .container {
-
-        padding-left: 18px;
-
-        padding-right: 18px;
-
-      }
-
-
-
-      .logo-image {
-
-        height: 42px;
-
-        max-width: 150px;
-
-      }
-
-
-
-      .site-header .container {
-
-        padding-left: 18px;
-
-        padding-right: 18px;
-
-      }
-
-
-
-      .site-header .logo-image {
-
-        height: 56px;
-
-        max-width: 140px;
-
-        margin: -6px 0 -6px -4px;
-
-      }
-
-
-
-      .profile-icon {
-
-        height: 36px;
-
-        width: 36px;
-
-      }
-
-
-
-      .profile-icon svg {
-
-        height: 20px;
-
-        width: 20px;
-
-      }
-
-
-
-      .back-link {
-
-        display: none;
-
-      }
-
-
-
-      .notifications-toolbar {
-
-        align-items: flex-start;
-
-        flex-direction: column;
-
-        gap: 13px;
-
-      }
-
-
-
-      .mark-all-button {
-
-        width: 100%;
-
-      }
-
-
-
-      .notification-item {
-
-        padding: 15px;
-
-      }
-
-
-
-      .notification-time {
-
-        font-size: 0.62rem;
-
-      }
-
-    }
-
-  
+@import url("https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --navy: #181245;
+  --brand: #4b2fe0;
+  --lime: #d4ff4f;
+  --ink: #181245;
+  --muted: #56517a;
+  --bg: #eeecfd;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Sora", "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+}
+
+.container {
+  width: calc(100% - 64px);
+  max-width: 1208px;
+  margin: 0 auto;
+}
+
+/* ---------- Hero ---------- */
+
+.page-hero {
+  padding-top: 4px;
+}
+
+.page-hero .container {
+  padding: 38px 36px;
+  border-radius: 28px;
+  background: var(--brand);
+  color: #fff;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  color: var(--lime);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.page-hero h1 {
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.page-hero h1 span {
+  color: var(--lime);
+}
+
+.page-hero h1+p {
+  max-width: 650px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+
+/* ---------- Toolbar ---------- */
+
+.notifications-main {
+  padding: 16px 0 56px;
+}
+
+.notifications-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 18px 22px;
+  border-radius: 26px;
+  background: var(--navy);
+  color: #fff;
+}
+
+.notifications-toolbar h2 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.notifications-toolbar p {
+  color: #d9d5f5;
+  font-size: 0.75rem;
+}
+
+.mark-all-button {
+  padding: 11px 20px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lime);
+  color: var(--navy);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.mark-all-button:hover {
+  filter: brightness(0.94);
+}
+
+.mark-all-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* ---------- List (markup from Notifications.page.js) ---------- */
+
+#notificationList {
+  display: grid;
+  gap: 10px;
+}
+
+.notification-group-title {
+  padding: 8px 8px 0;
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  background: #fff;
+  transition: border-color 0.2s;
+}
+
+.notification-item:hover {
+  border-color: var(--brand);
+}
+
+.notification-item.unread {
+  background: #fbfff0;
+  border-color: var(--lime);
+}
+
+.notification-item.unread:hover {
+  border-color: var(--brand);
+}
+
+.notification-icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  font-size: 1.05rem;
+}
+
+.blue-icon {
+  background: #c1d0ff;
+}
+
+.green-icon {
+  background: #8fe8d3;
+}
+
+.orange-icon {
+  background: #ffd0ae;
+}
+
+.purple-icon {
+  background: #d9c8ff;
+}
+
+.notification-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-content h3 {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.notification-content p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.notification-time {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.unread-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* ---------- Empty state ---------- */
+
+.empty-state {
+  display: none;
+  padding: 50px 22px;
+  border-radius: 26px;
+  background: #fff;
+  color: var(--muted);
+  text-align: center;
+}
+
+.empty-state.show {
+  display: block;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 16px;
+  border-radius: 22px;
+  background: #8fe8d3;
+  color: var(--navy);
+  font-size: 1.7rem;
+}
+
+.empty-state h3 {
+  color: var(--ink);
+  font-size: 1.15rem;
+}
+
+.empty-state p {
+  margin-top: 6px;
+  font-size: 0.84rem;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 1100px) {
+  .container {
+    width: calc(100% - 28px);
+  }
+}
+
+@media (max-width: 600px) {
+  .page-hero .container {
+    padding: 28px 18px;
+  }
+
+  .notifications-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .notification-item {
+    gap: 12px;
+    padding: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  * {
+    transition: none !important;
+  }
+}

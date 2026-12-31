@@ -27,11 +27,16 @@ export default function SelectRole() {
 
       <main className="role-main">
         <section className="role-card" aria-labelledby="selectRoleTitle">
-          <div className="role-eyebrow">ALMOST DONE</div>
-          <h1 id="selectRoleTitle">Welcome to VentrixCarros</h1>
-          <p className="role-subtitle">
-            Your job seeker account is ready. Continue to set up your workspace.
-          </p>
+          <div className="role-hero">
+            <div className="role-eyebrow">ALMOST DONE</div>
+            <h1 id="selectRoleTitle">
+              Welcome to <span>VentrixCarros</span>
+            </h1>
+            <p className="role-subtitle">
+              Your job seeker account is ready. Continue to set up your
+              workspace.
+            </p>
+          </div>
 
           <div
             id="roleMessage"
@@ -41,7 +46,11 @@ export default function SelectRole() {
           ></div>
 
           <form id="selectRoleForm">
-            <div className="role-options" role="radiogroup" aria-labelledby="selectRoleTitle">
+            <div
+              className="role-options"
+              role="radiogroup"
+              aria-labelledby="selectRoleTitle"
+            >
               <label className="role-option">
                 <input
                   type="radio"
@@ -52,7 +61,8 @@ export default function SelectRole() {
                 <span className="role-option-content">
                   <strong>Job seeker</strong>
                   <small>
-                    Explore jobs, track applications, build resumes, and practice interviews.
+                    Explore jobs, track applications, build resumes, and
+                    practice interviews.
                   </small>
                 </span>
               </label>

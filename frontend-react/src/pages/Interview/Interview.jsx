@@ -2,6 +2,7 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./Interview.css?inline";
 import setupPage from "./Interview.page.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
+import { getToken, getUserRole } from "../../auth.js";
 
 export default function Interview() {
   usePage({
@@ -12,16 +13,23 @@ export default function Interview() {
     setup: setupPage,
   });
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
       {" "}
-      <header className="site-header">
+      <header className="site-header" hidden={isSeeker}>
         {" "}
         <div className="container navbar">
           {" "}
           <a href="/" className="logo" aria-label="VentrixCarros Home">
             {" "}
-            <img src="/logo.png" alt="VentrixCarros Logo" className="logo-image" />{" "}
+            <img
+              src="/logo.png"
+              alt="VentrixCarros Logo"
+              className="logo-image"
+            />{" "}
           </a>{" "}
           <div className="header-actions">
             {" "}
@@ -30,7 +38,12 @@ export default function Interview() {
               {" "}
               Dashboard{" "}
             </a>{" "}
-            <a href="/profile" className="profile-icon" aria-label="Open profile" title="Profile">
+            <a
+              href="/profile"
+              className="profile-icon"
+              aria-label="Open profile"
+              title="Profile"
+            >
               {" "}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -43,7 +56,8 @@ export default function Interview() {
                 aria-hidden="true"
               >
                 {" "}
-                <circle cx="12" cy="8" r="4"></circle> <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
+                <circle cx="12" cy="8" r="4"></circle>{" "}
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
               </svg>{" "}
             </a>{" "}
           </div>{" "}
@@ -60,8 +74,8 @@ export default function Interview() {
           </h1>{" "}
           <p>
             {" "}
-            Practice realistic role-specific questions and receive structured feedback to improve your
-            interview performance.{" "}
+            Practice realistic role-specific questions and receive structured
+            feedback to improve your interview performance.{" "}
           </p>{" "}
         </div>{" "}
       </section>{" "}
@@ -75,13 +89,17 @@ export default function Interview() {
               {" "}
               <div className="panel-heading">
                 {" "}
-                <h2>Set up your interview</h2> <p> Choose a role and interview type to begin. </p>{" "}
+                <h2>Set up your interview</h2>{" "}
+                <p> Choose a role and interview type to begin. </p>{" "}
               </div>{" "}
               <div className="form-group">
                 {" "}
                 <label htmlFor="roleSelect"> Target role </label>{" "}
                 <select id="roleSelect">
-                  <option value="Frontend Developer"> Frontend Developer </option>
+                  <option value="Frontend Developer">
+                    {" "}
+                    Frontend Developer{" "}
+                  </option>
 
                   <option value="React Developer"> React Developer </option>
 
@@ -97,19 +115,35 @@ export default function Interview() {
                 <label> Interview type </label>{" "}
                 <div className="interview-options">
                   {" "}
-                  <button type="button" className="option-button selected" data-interview-type="Technical">
+                  <button
+                    type="button"
+                    className="option-button selected"
+                    data-interview-type="Technical"
+                  >
                     {" "}
                     Technical{" "}
                   </button>{" "}
-                  <button type="button" className="option-button" data-interview-type="Behavioral">
+                  <button
+                    type="button"
+                    className="option-button"
+                    data-interview-type="Behavioral"
+                  >
                     {" "}
                     Behavioral{" "}
                   </button>{" "}
-                  <button type="button" className="option-button" data-interview-type="Mixed">
+                  <button
+                    type="button"
+                    className="option-button"
+                    data-interview-type="Mixed"
+                  >
                     {" "}
                     Mixed{" "}
                   </button>{" "}
-                  <button type="button" className="option-button" data-interview-type="Company">
+                  <button
+                    type="button"
+                    className="option-button"
+                    data-interview-type="Company"
+                  >
                     {" "}
                     Company-specific{" "}
                   </button>{" "}
@@ -117,13 +151,20 @@ export default function Interview() {
               </div>{" "}
               <div className="form-group">
                 {" "}
-                <label htmlFor="jobDescription"> Optional job description </label>{" "}
+                <label htmlFor="jobDescription">
+                  {" "}
+                  Optional job description{" "}
+                </label>{" "}
                 <textarea
                   id="jobDescription"
                   placeholder="Paste the job description to receive more relevant questions..."
                 />{" "}
               </div>{" "}
-              <button type="button" className="start-button" id="startInterview">
+              <button
+                type="button"
+                className="start-button"
+                id="startInterview"
+              >
                 {" "}
                 Start mock interview{" "}
               </button>{" "}
@@ -132,11 +173,12 @@ export default function Interview() {
               {" "}
               <div className="interview-empty" id="interviewEmpty">
                 {" "}
-                <div className="empty-icon">◉</div> <h3>Your interview session will appear here</h3>{" "}
+                <div className="empty-icon">◉</div>{" "}
+                <h3>Your interview session will appear here</h3>{" "}
                 <p>
                   {" "}
-                  Choose your target role and interview type, then start your personalized practice
-                  session.{" "}
+                  Choose your target role and interview type, then start your
+                  personalized practice session.{" "}
                 </p>{" "}
               </div>{" "}
               <div className="interview-session" id="interviewSession">
@@ -164,7 +206,8 @@ export default function Interview() {
                   <small id="questionNumber"> Question 1 of 5 </small>{" "}
                   <h2 id="questionText">
                     {" "}
-                    Tell me about yourself and your frontend development experience.{" "}
+                    Tell me about yourself and your frontend development
+                    experience.{" "}
                   </h2>{" "}
                   <label className="answer-label" htmlFor="answerBox">
                     {" "}
@@ -177,11 +220,19 @@ export default function Interview() {
                   />{" "}
                   <div className="answer-actions">
                     {" "}
-                    <button type="button" className="secondary-button" id="skipQuestion">
+                    <button
+                      type="button"
+                      className="secondary-button"
+                      id="skipQuestion"
+                    >
                       {" "}
                       Skip question{" "}
                     </button>{" "}
-                    <button type="button" className="next-button" id="submitAnswer">
+                    <button
+                      type="button"
+                      className="next-button"
+                      id="submitAnswer"
+                    >
                       {" "}
                       Submit answer{" "}
                     </button>{" "}
@@ -191,7 +242,8 @@ export default function Interview() {
                     <strong>AI feedback:</strong>{" "}
                     <span id="feedbackText">
                       {" "}
-                      Your answer should include a specific project example and measurable results.{" "}
+                      Your answer should include a specific project example and
+                      measurable results.{" "}
                     </span>{" "}
                   </div>{" "}
                 </div>{" "}
@@ -200,29 +252,42 @@ export default function Interview() {
                 {" "}
                 <div className="final-score">
                   {" "}
-                  <strong id="finalScore">82</strong> <span>out of 100</span>{" "}
+                  <strong id="finalScore">82</strong>{" "}
+                  <span>out of 100</span>{" "}
                 </div>{" "}
                 <h2>Good interview performance</h2>{" "}
                 <p>
                   {" "}
-                  You communicated your ideas clearly. Add more measurable examples and explain your technical
-                  decisions in greater detail.{" "}
+                  You communicated your ideas clearly. Add more measurable
+                  examples and explain your technical decisions in greater
+                  detail.{" "}
                 </p>{" "}
-                <button type="button" className="restart-button" id="restartInterview">
+                <button
+                  type="button"
+                  className="restart-button"
+                  id="restartInterview"
+                >
                   {" "}
                   Practice again{" "}
                 </button>{" "}
               </div>{" "}
             </section>{" "}
           </div>{" "}
-          <section className="history-section panel" aria-labelledby="historyHeading">
+          <section
+            className="history-section panel"
+            aria-labelledby="historyHeading"
+          >
             {" "}
             <div className="panel-heading">
               {" "}
               <h2 id="historyHeading">Your interview history</h2>{" "}
               <p>Review reports from your previous practice sessions.</p>{" "}
             </div>{" "}
-            <div id="interviewHistoryList" className="history-list" aria-live="polite">
+            <div
+              id="interviewHistoryList"
+              className="history-list"
+              aria-live="polite"
+            >
               Loading interview history...
             </div>{" "}
           </section>{" "}
@@ -233,7 +298,10 @@ export default function Interview() {
               <div>
                 {" "}
                 <h2>Interview preparation tips</h2>{" "}
-                <p> Use these techniques to make your answers stronger. </p>{" "}
+                <p>
+                  {" "}
+                  Use these techniques to make your answers stronger.{" "}
+                </p>{" "}
               </div>{" "}
             </div>{" "}
             <div className="tips-grid">
@@ -241,20 +309,29 @@ export default function Interview() {
               <article className="tip-card">
                 {" "}
                 <div className="tip-icon">✓</div> <h3>Use the STAR method</h3>{" "}
-                <p> Structure behavioral answers around the situation, task, action, and result. </p>{" "}
+                <p>
+                  {" "}
+                  Structure behavioral answers around the situation, task,
+                  action, and result.{" "}
+                </p>{" "}
               </article>{" "}
               <article className="tip-card">
                 {" "}
-                <div className="tip-icon">▤</div> <h3>Give specific examples</h3>{" "}
-                <p> Describe a real project and explain your contribution, decisions, and outcome. </p>{" "}
+                <div className="tip-icon">▤</div>{" "}
+                <h3>Give specific examples</h3>{" "}
+                <p>
+                  {" "}
+                  Describe a real project and explain your contribution,
+                  decisions, and outcome.{" "}
+                </p>{" "}
               </article>{" "}
               <article className="tip-card">
                 {" "}
                 <div className="tip-icon">↗</div> <h3>Explain your impact</h3>{" "}
                 <p>
                   {" "}
-                  Whenever possible, include numbers such as performance gains, time saved, or users
-                  supported.{" "}
+                  Whenever possible, include numbers such as performance gains,
+                  time saved, or users supported.{" "}
                 </p>{" "}
               </article>{" "}
             </div>{" "}

@@ -2,26 +2,35 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./Contact.css?inline";
 import setupPage from "./Contact.page.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
+import { getToken, getUserRole } from "../../auth.js";
 
 export default function Contact() {
   usePage({
     title: "Contact Us | VentrixCarros",
-    description: "Contact VentrixCarros for support, feedback, partnerships, and general questions.",
+    description:
+      "Contact VentrixCarros for support, feedback, partnerships, and general questions.",
     css,
     bodyClass: "",
     setup: setupPage,
   });
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
       {" "}
-      <header className="site-header">
+      <header className="site-header" hidden={isSeeker}>
         {" "}
         <div className="container navbar">
           {" "}
           <a href="/" className="logo" aria-label="VentrixCarros home">
             {" "}
-            <img src="/logo.png" alt="VentrixCarros" className="logo-image" />{" "}
+            <img
+              src="/logo.png"
+              alt="VentrixCarros"
+              className="logo-image"
+            />{" "}
           </a>{" "}
           <div className="header-actions">
             {" "}
@@ -30,7 +39,12 @@ export default function Contact() {
               {" "}
               Dashboard{" "}
             </a>{" "}
-            <a href="/profile" className="profile-icon" aria-label="Open profile" title="Profile">
+            <a
+              href="/profile"
+              className="profile-icon"
+              aria-label="Open profile"
+              title="Profile"
+            >
               {" "}
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -43,7 +57,8 @@ export default function Contact() {
                 aria-hidden="true"
               >
                 {" "}
-                <circle cx="12" cy="8" r="4"></circle> <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
+                <circle cx="12" cy="8" r="4"></circle>{" "}
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
               </svg>{" "}
             </a>{" "}
           </div>{" "}
@@ -62,11 +77,14 @@ export default function Contact() {
             </h1>{" "}
             <p>
               {" "}
-              Have a question, idea, partnership proposal, or issue to report? Send us a message and our team
-              will get back to you.{" "}
+              Have a question, idea, partnership proposal, or issue to report?
+              Send us a message and our team will get back to you.{" "}
             </p>{" "}
           </div>{" "}
-          <div className="contact-illustration" aria-label="Illustration of a support message">
+          <div
+            className="contact-illustration"
+            aria-label="Illustration of a support message"
+          >
             {" "}
             <div className="illustration-glow"></div>{" "}
             <div className="floating-contact floating-one"> Support </div>{" "}
@@ -80,13 +98,16 @@ export default function Contact() {
                 </span>{" "}
                 <div>
                   {" "}
-                  <strong>New message</strong> <small>We are here to help</small>{" "}
+                  <strong>New message</strong>{" "}
+                  <small>We are here to help</small>{" "}
                 </div>{" "}
               </div>{" "}
               <div className="message-lines" aria-hidden="true">
                 {" "}
-                <span className="message-line long"></span> <span className="message-line medium"></span>{" "}
-                <span className="message-line short"></span> <span className="message-line long"></span>{" "}
+                <span className="message-line long"></span>{" "}
+                <span className="message-line medium"></span>{" "}
+                <span className="message-line short"></span>{" "}
+                <span className="message-line long"></span>{" "}
               </div>{" "}
             </div>{" "}
           </div>{" "}
@@ -101,7 +122,11 @@ export default function Contact() {
             <section className="contact-card">
               {" "}
               <h2>Contact information</h2>{" "}
-              <p> Choose the most convenient way to reach the VentrixCarros team. </p>{" "}
+              <p>
+                {" "}
+                Choose the most convenient way to reach the VentrixCarros
+                team.{" "}
+              </p>{" "}
               <ul className="contact-list">
                 {" "}
                 <li>
@@ -117,14 +142,22 @@ export default function Contact() {
                       strokeLinejoin="round"
                     >
                       {" "}
-                      <rect x="3" y="5" width="18" height="14" rx="2"></rect>{" "}
+                      <rect
+                        x="3"
+                        y="5"
+                        width="18"
+                        height="14"
+                        rx="2"
+                      ></rect>{" "}
                       <path d="m3 7 9 6 9-6"></path>{" "}
                     </svg>{" "}
                   </span>{" "}
                   <div>
                     {" "}
                     <strong>Email support</strong>{" "}
-                    <a href="mailto:ventrixtechnologies@gmail.com">ventrixtechnologies@gmail.com</a>{" "}
+                    <a href="mailto:ventrixtechnologies@gmail.com">
+                      ventrixtechnologies@gmail.com
+                    </a>{" "}
                   </div>{" "}
                 </li>{" "}
                 <li>
@@ -148,8 +181,8 @@ export default function Contact() {
                     {" "}
                     <strong>Office location</strong>{" "}
                     <span>
-                      2nd floor, Hiline Complex, 205, Road No. 12, Sai Enclave, Bhola Nagar, Banjara Hills,
-                      Hyderabad, Telangana 500028
+                      2nd floor, Hiline Complex, 205, Road No. 12, Sai Enclave,
+                      Bhola Nagar, Banjara Hills, Hyderabad, Telangana 500028
                     </span>{" "}
                   </div>{" "}
                 </li>{" "}
@@ -166,12 +199,14 @@ export default function Contact() {
                       strokeLinejoin="round"
                     >
                       {" "}
-                      <circle cx="12" cy="12" r="9"></circle> <path d="M12 7v5l3 2"></path>{" "}
+                      <circle cx="12" cy="12" r="9"></circle>{" "}
+                      <path d="M12 7v5l3 2"></path>{" "}
                     </svg>{" "}
                   </span>{" "}
                   <div>
                     {" "}
-                    <strong>Support hours</strong> <span>Monday–Friday, 9 AM–6 PM IST</span>{" "}
+                    <strong>Support hours</strong>{" "}
+                    <span>Monday–Friday, 9 AM–6 PM IST</span>{" "}
                   </div>{" "}
                 </li>{" "}
               </ul>{" "}
@@ -186,7 +221,13 @@ export default function Contact() {
                   rel="noopener noreferrer"
                 >
                   {" "}
-                  <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor" width="17" height="17">
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    fill="currentColor"
+                    width="17"
+                    height="17"
+                  >
                     {" "}
                     <path d="M5.2 3.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4ZM3.5 9h3.4v11.5H3.5V9Zm5.5 0h3.3v1.6h.1a3.6 3.6 0 0 1 3.2-1.8c3.4 0 4 2.2 4 5.1v6.6h-3.4v-5.9c0-1.4 0-3.1-1.9-3.1s-2.2 1.5-2.2 3v6H9V9Z"></path>{" "}
                   </svg>{" "}
@@ -195,7 +236,8 @@ export default function Contact() {
             </section>{" "}
             <section className="form-card">
               {" "}
-              <h2>Send us a message</h2> <p> Complete the form and tell us how we can help. </p>{" "}
+              <h2>Send us a message</h2>{" "}
+              <p> Complete the form and tell us how we can help. </p>{" "}
               <form className="contact-form" id="contactForm">
                 {" "}
                 <div className="form-row">
@@ -229,7 +271,10 @@ export default function Contact() {
                   {" "}
                   <div className="form-group">
                     {" "}
-                    <label htmlFor="category"> Reason for contacting </label>{" "}
+                    <label htmlFor="category">
+                      {" "}
+                      Reason for contacting{" "}
+                    </label>{" "}
                     <select id="category" name="category" required>
                       <option value="">Select a reason</option>
 
@@ -273,17 +318,24 @@ export default function Contact() {
                   Send message{" "}
                 </button>{" "}
               </form>{" "}
-              <p className="form-message" id="formMessage" role="status" aria-live="polite"></p>{" "}
+              <p
+                className="form-message"
+                id="formMessage"
+                role="status"
+                aria-live="polite"
+              ></p>{" "}
             </section>{" "}
           </div>{" "}
           <section className="reasons-section">
             {" "}
             <div className="section-heading">
               {" "}
-              <p className="eyebrow">We are listening</p> <h2>What can we help with?</h2>{" "}
+              <p className="eyebrow">We are listening</p>{" "}
+              <h2>What can we help with?</h2>{" "}
               <p>
                 {" "}
-                Whether you are searching for a job or exploring the platform, we are ready to help.{" "}
+                Whether you are searching for a job or exploring the platform,
+                we are ready to help.{" "}
               </p>{" "}
             </div>{" "}
             <div className="reasons-grid">
@@ -294,8 +346,12 @@ export default function Contact() {
                   ⌖
                 </div>{" "}
                 <h3>Job-search support</h3>{" "}
-                <p> Get help with job searches, filters, saved jobs, and applications. </p>{" "}
-              <span className="reason-cta">Job-search help →</span>
+                <p>
+                  {" "}
+                  Get help with job searches, filters, saved jobs, and
+                  applications.{" "}
+                </p>{" "}
+                <span className="reason-cta">Job-search help →</span>
               </a>{" "}
               <a className="reason-card reason-link" href="/help#ai">
                 {" "}
@@ -303,17 +359,29 @@ export default function Contact() {
                   ✦
                 </div>{" "}
                 <h3>AI tool questions</h3>{" "}
-                <p> Ask about resume analysis, mock interviews, career roadmaps, and job matching. </p>{" "}
-              <span className="reason-cta">AI tools help →</span>
+                <p>
+                  {" "}
+                  Ask about resume analysis, mock interviews, career roadmaps,
+                  and job matching.{" "}
+                </p>{" "}
+                <span className="reason-cta">AI tools help →</span>
               </a>{" "}
-              <a className="reason-card reason-link" href="#contactForm" data-feedback="true">
+              <a
+                className="reason-card reason-link"
+                href="#contactForm"
+                data-feedback="true"
+              >
                 {" "}
                 <div className="reason-icon" aria-hidden="true">
                   ♣
                 </div>{" "}
                 <h3>Feedback and ideas</h3>{" "}
-                <p> Share your feedback and help us improve the VentrixCarros experience. </p>{" "}
-              <span className="reason-cta">Send feedback →</span>
+                <p>
+                  {" "}
+                  Share your feedback and help us improve the VentrixCarros
+                  experience.{" "}
+                </p>{" "}
+                <span className="reason-cta">Send feedback →</span>
               </a>{" "}
             </div>{" "}
           </section>{" "}
@@ -325,11 +393,13 @@ export default function Contact() {
           {" "}
           <p>
             {" "}
-            © <span id="currentYear">2026</span> VentrixCarros. All rights reserved.{" "}
+            © <span id="currentYear">2026</span> VentrixCarros. All rights
+            reserved.{" "}
           </p>{" "}
           <nav className="footer-links" aria-label="Footer navigation">
             {" "}
-            <a href="/about">About</a> <a href="/help">Help Center</a> <a href="/settings">Settings</a>{" "}
+            <a href="/about">About</a> <a href="/help">Help Center</a>{" "}
+            <a href="/settings">Settings</a>{" "}
           </nav>{" "}
         </div>{" "}
       </footer>{" "}

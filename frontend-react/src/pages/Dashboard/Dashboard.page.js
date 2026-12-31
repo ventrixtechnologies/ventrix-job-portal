@@ -32,6 +32,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
     navigate.replace("/login");
   }
+
   try {
     user = storedUser ? JSON.parse(storedUser) : {};
   } catch (error) {
@@ -60,8 +61,8 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       result = {};
     }
 
-    // 401 means the login expired. 403 only means "not allowed here", which
-    // must not log the person out.dashboard-check.png
+    // 401 means the login expired. 403 only means "not allowed here",
+    // which must not log the person out.
     if (response.status === 401) {
       clearAuthAndRedirect();
       throw new Error("Your session has expired. Please log in again.");
@@ -89,7 +90,6 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       image.src = /^https?:\/\//i.test(photoPath)
         ? photoPath
         : API_ORIGIN +
-          "" +
           (photoPath.startsWith("/") ? photoPath : "/" + photoPath);
 
       image.alt = "Profile photo";
@@ -166,8 +166,10 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
         profile.headline || "Add your professional headline";
     }
   }
+
   // Match jobs against the student's profile.
   // This is rule-based matching, not AI-generated matching.
+
   // Create the recommendations section
   function createRecommendationSection() {
     if (document.getElementById("liveRecommendations")) return;
@@ -179,20 +181,20 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     section.style.marginBottom = "28px";
 
     section.innerHTML = `
-        <div class="section-header">
-          <div>
-            <h2>Recommended jobs</h2>
-            <p class="muted-text">
-              Jobs that match your profile by 35% or more.
-            </p>
-          </div>
-          <a href="/jobs?sort=match" class="view-link">Explore all jobs</a>
+      <div class="section-header">
+        <div>
+          <h2>Recommended jobs</h2>
+          <p class="muted-text">
+            Jobs that match your profile by 35% or more.
+          </p>
         </div>
+        <a href="/jobs?sort=match" class="view-link">Explore all jobs</a>
+      </div>
 
-        <div id="recommendationList">
-          <p class="muted-text">Loading recommended jobs...</p>
-        </div>
-      `;
+      <div id="recommendationList">
+        <p class="muted-text">Loading recommended jobs...</p>
+      </div>
+    `;
 
     const careerSection = document.getElementById("careerTools");
 
@@ -226,32 +228,33 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       return new Date(b.job.createdAt) - new Date(a.job.createdAt);
     });
 
-    const topJobs = recommendations.slice(0, 5);
-      // Only jobs that match at least this well are recommended.
-      const MIN_MATCH = 35;
-      const topJobs = recommendations.filter((item) => item.score >= MIN_MATCH).slice(0, 5);
+    // Only jobs that match at least this well are recommended.
+    const MIN_MATCH = 35;
+
+    const topJobs = recommendations
+      .filter((item) => item.score >= MIN_MATCH)
+      .slice(0, 5);
 
     updateJobMatcherCard(recommendations, skills.length);
 
-    if (!topJobs.length) {
+    if (!jobs.length) {
       document.getElementById("liveRecommendations")?.remove();
       return;
     }
-      if (!jobs.length) {
-        document.getElementById("liveRecommendations")?.remove();
-        return;
-      }
 
-      if (!topJobs.length) {
-        list.innerHTML = "";
-        const empty = document.createElement("p");
-        empty.className = "muted-text";
-        empty.innerHTML = skills.length
-          ? `No open jobs match your profile by ${MIN_MATCH}% or more yet. <a href="/profile">Add more skills</a> or <a href="/jobs?sort=match">see all jobs by match</a>.`
-          : `<a href="/profile">Add your skills</a> to get job recommendations.`;
-        list.appendChild(empty);
-        return;
-      }
+    if (!topJobs.length) {
+      list.innerHTML = "";
+
+      const empty = document.createElement("p");
+      empty.className = "muted-text";
+
+      empty.innerHTML = skills.length
+        ? `No open jobs match your profile by ${MIN_MATCH}% or more yet. <a href="/profile">Add more skills</a> or <a href="/jobs?sort=match">see all jobs by match</a>.`
+        : `<a href="/profile">Add your skills</a> to get job recommendations.`;
+
+      list.appendChild(empty);
+      return;
+    }
 
     list.innerHTML = "";
 
@@ -261,6 +264,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
       const icon = document.createElement("span");
       icon.className = "activity-icon";
+
       fillCompanyLogo(icon, job, (job.title || "J").charAt(0).toUpperCase());
 
       const info = document.createElement("div");
@@ -304,6 +308,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     if (!section) return;
 
     section.querySelectorAll(".activity-row").forEach((row) => row.remove());
+
     section
       .querySelectorAll(".dashboard-empty-state")
       .forEach((el) => el.remove());
@@ -327,6 +332,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
       const icon = document.createElement("span");
       icon.className = "activity-icon";
+
       fillCompanyLogo(icon, job, (job.title || "J").charAt(0).toUpperCase());
 
       const info = document.createElement("div");
@@ -350,56 +356,75 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       header.insertAdjacentElement("afterend", row);
     });
   }
+
   // Render cover letters saved by the authenticated student.
   async function renderSavedCoverLetters() {
     const list = document.getElementById("savedCoverLettersList");
     if (!list) return;
+
     try {
       const result = await apiRequest("/cover-letters");
+
       const letters = Array.isArray(result.coverLetters)
         ? result.coverLetters
         : Array.isArray(result.letters)
           ? result.letters
           : [];
+
       list.innerHTML = "";
+
       if (!letters.length) {
         const empty = document.createElement("p");
         empty.className = "muted-text";
+
         empty.textContent =
           "You haven't saved any cover letters yet. Generate one to see it here.";
+
         list.appendChild(empty);
         return letters;
       }
+
       letters.slice(0, 5).forEach((letter) => {
         const row = document.createElement("div");
         row.className = "activity-row";
+
         const icon = document.createElement("span");
         icon.className = "activity-icon";
         icon.textContent = "✉";
+
         const info = document.createElement("div");
         info.className = "activity-info";
+
         const title = document.createElement("strong");
         title.textContent = letter.jobTitle || "Cover letter";
+
         const detail = document.createElement("small");
+
         detail.textContent =
           (letter.companyName || "Company not specified") +
           (letter.updatedAt
             ? " · Updated " + new Date(letter.updatedAt).toLocaleDateString()
             : "");
+
         info.append(title, detail);
+
         const open = document.createElement("a");
         open.className = "view-link";
         open.href = "/cover-letter?letterId=" + encodeURIComponent(letter.id);
         open.textContent = "Open";
         open.style.marginLeft = "12px";
+
         row.append(icon, info, open);
         list.appendChild(row);
       });
+
       return letters;
     } catch (error) {
       console.error("Saved cover letters could not be loaded:", error);
+
       list.textContent =
         "Unable to load saved cover letters. Please refresh the page.";
+
       return [];
     }
   }
@@ -420,6 +445,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
   function setWidth(id, percent) {
     const element = document.getElementById(id);
+
     if (element) {
       element.style.width = Math.max(0, Math.min(100, percent)) + "%";
     }
@@ -447,6 +473,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     }
 
     const score = Number(latest.matchScore) || 0;
+
     setText("resumeScoreStat", score + "%");
     setText("resumeScoreValue", score + "/100");
     setWidth("resumeScoreBar", score);
@@ -456,6 +483,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
     if (previous) {
       const diff = score - (Number(previous.matchScore) || 0);
+
       if (diff > 0) change = "+" + diff + " since last analysis";
       else if (diff < 0) change = diff + " since last analysis";
       else change = "Same as last analysis";
@@ -481,31 +509,24 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       return;
     }
 
-    const strong = recommendations.filter((item) => item.score >= 50).length;
+    const strong = recommendations.filter((item) => item.score >= 35).length;
+
     setText("matchScore", best.score + "%");
     setText("matchRole", best.job.title || "Top match");
+
     setText(
       "matchCount",
       strong === 1
-        ? "1 strong matching opportunity"
-        : strong + " strong matching opportunities",
+        ? "1 job matches 35% or more"
+        : strong + " jobs match 35% or more",
     );
   }
-      const strong = recommendations.filter((item) => item.score >= 35).length;
-      setText("matchScore", best.score + "%");
-      setText("matchRole", best.job.title || "Top match");
-      setText(
-        "matchCount",
-        strong === 1
-          ? "1 job matches 35% or more"
-          : strong + " jobs match 35% or more"
-      );
-    }
 
   function updateInterviewCard(interviews) {
     const completed = interviews.filter((item) => item.status === "COMPLETED");
 
     setText("interviewCount", String(completed.length));
+
     setText(
       "interviewCountChange",
       interviews.length > completed.length
@@ -522,6 +543,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
         "interviewPreviewTitle",
         "Last score " + latest.overallScore + "/100",
       );
+
       setWidth("interviewPreviewBar", latest.overallScore);
     } else {
       setText("interviewPreviewTitle", "Interview in progress");
@@ -533,17 +555,21 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
   function updateRoadmapCard(roadmaps) {
     const preview = document.getElementById("roadmapPreview");
+
     const latest = Array.isArray(roadmaps) ? roadmaps[0] : null;
     const milestones = latest?.roadmap?.milestones;
 
     if (!preview || !Array.isArray(milestones) || !milestones.length) return;
 
     const done = new Set(latest.progress?.completedMilestones || []);
+
     let activeIndex = milestones.findIndex((_, index) => !done.has(index));
+
     if (activeIndex === -1) activeIndex = milestones.length - 1;
 
     // Show the next step in context: one before it and one after it.
     const start = Math.max(0, Math.min(activeIndex - 1, milestones.length - 3));
+
     preview.innerHTML = "";
 
     milestones.slice(start, start + 3).forEach((milestone, offset) => {
@@ -556,6 +582,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       }
 
       const step = document.createElement("div");
+
       step.className =
         "roadmap-step" +
         (done.has(index)
@@ -582,6 +609,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     if (!latest || !range) return;
 
     setText("salaryRole", latest.input?.jobRole || "Your target role");
+
     setText("salaryRange", "₹" + range.minimum + "–" + range.maximum + " LPA");
   }
 
@@ -593,6 +621,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     resumeAnalysis,
   }) {
     const list = document.getElementById("recentActivityList");
+
     if (!list) return;
 
     const items = [];
@@ -668,9 +697,11 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
     if (!recent.length) {
       const empty = document.createElement("p");
+
       empty.className = "muted-text dashboard-empty-state";
       empty.textContent =
         "No activity yet. Save or apply for a job to get started.";
+
       list.appendChild(empty);
       return;
     }
@@ -690,11 +721,13 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       title.textContent = item.title;
 
       const detail = document.createElement("small");
+
       detail.textContent =
         item.detail + " · " + new Date(item.at).toLocaleDateString();
 
       info.append(title, detail);
       row.append(icon, info);
+
       list.appendChild(row);
     });
   }
@@ -777,6 +810,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       updateInterviewCard(interviews);
       updateRoadmapCard(roadmapResult?.roadmaps);
       updateSalaryCard(salaryResult?.salaryInsights);
+
       renderRecentActivity({
         applications,
         savedJobs,
@@ -822,6 +856,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
         const oldRows = savedSection.querySelectorAll(
           ".activity-row, .dashboard-empty-state",
         );
+
         oldRows.forEach((row) => row.remove());
 
         const header = savedSection.querySelector(".section-header");
@@ -833,6 +868,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
 
             const icon = document.createElement("span");
             icon.className = "activity-icon";
+
             fillCompanyLogo(
               icon,
               job,
@@ -846,6 +882,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
             title.textContent = job.title || "Untitled job";
 
             const company = document.createElement("small");
+
             company.textContent =
               (job.company?.name || "Company") +
               " · " +
@@ -858,8 +895,10 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
           });
         } else {
           const empty = document.createElement("p");
+
           empty.className = "muted-text dashboard-empty-state";
           empty.textContent = "You haven't saved any jobs yet.";
+
           header.insertAdjacentElement("afterend", empty);
         }
       }

@@ -38,7 +38,13 @@ const NAV = [
 ];
 
 // Photos for the feature cards on phones (the text is real text, from TOOLS).
-const FEATURE_PHOTOS = ["/feature-1.jpg", "/feature-2.jpg", "/feature-3.jpg", "/feature-4.jpg", "/feature-5.jpg"];
+const FEATURE_PHOTOS = [
+  "/feature-1.jpg",
+  "/feature-2.jpg",
+  "/feature-3.jpg",
+  "/feature-4.jpg",
+  "/feature-5.jpg",
+];
 
 //const ABOUT_IMAGES = ["/a1.jpeg", "/a2.jpeg", "/a3.jpeg", "/a4.jpeg"];
 
@@ -94,10 +100,19 @@ const COLUMNS = [
 
 // "How it works" steps, shown between AI tools and About like Ventrix Hire.
 const STEPS = [
-  ["Create your profile", "Sign up free and add your skills, experience and the job you want."],
+  [
+    "Create your profile",
+    "Sign up free and add your skills, experience and the job you want.",
+  ],
   ["Get matched", "AI picks jobs that fit your skills, location and goals."],
-  ["Practise with AI", "Polish your resume, write cover letters and rehearse interviews."],
-  ["Apply and get hired", "Apply in one step and follow every application to an offer."],
+  [
+    "Practise with AI",
+    "Polish your resume, write cover letters and rehearse interviews.",
+  ],
+  [
+    "Apply and get hired",
+    "Apply in one step and follow every application to an offer.",
+  ],
 ];
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -535,6 +550,72 @@ function DemoModal({ onClose }) {
   );
 }
 
+/* ================= NEW YEAR 2027 THEME ================= */
+
+// The theme hides itself from 1 February 2027.
+const SHOW_NEW_YEAR = new Date() < new Date(2027, 1, 1);
+
+const CONFETTI_COLORS = [
+  "#f5b301",
+  "#0084ff",
+  "#ec4899",
+  "#10b981",
+  "#8b5cf6",
+  "#f97316",
+];
+
+// Confetti falls once after the page loads, then removes itself.
+function Confetti() {
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDone(true), 9000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (done) return null;
+
+  return (
+    <div className="ny-confetti" aria-hidden="true">
+      {Array.from({ length: 60 }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            left: `${(i * 37) % 100}%`,
+            background: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+            animationDelay: `${(i % 12) * 0.25}s`,
+            animationDuration: `${3.5 + (i % 5) * 0.5}s`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Fireworks() {
+  return (
+    <div className="ny-fireworks" aria-hidden="true">
+      {[1, 2, 3].map((burst) => (
+        <span key={burst} className={`ny-burst ny-burst--${burst}`}>
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} style={{ "--angle": `${i * 30}deg` }} />
+          ))}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function NewYearBadge() {
+  return (
+    <p className="ny-badge">
+      <span aria-hidden="true">🎉</span>
+      <span className="ny-badge-text">Happy New Year 2027</span>
+      <span aria-hidden="true">✨</span>
+    </p>
+  );
+}
+
 function Hero({ ready, onStart }) {
   const [demoOpen, setDemoOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -545,6 +626,7 @@ function Hero({ ready, onStart }) {
     <section id="home" className="hero-new">
       <div className="hero-glow hero-glow--sky" aria-hidden="true" />
       <div className="hero-glow hero-glow--electric" aria-hidden="true" />
+      {SHOW_NEW_YEAR && <Fireworks />}
 
       <div className="hero-inner">
         <motion.div
@@ -553,6 +635,8 @@ function Hero({ ready, onStart }) {
           initial="hidden"
           animate={ready ? "visible" : "hidden"}
         >
+          {SHOW_NEW_YEAR && <NewYearBadge />}
+
           <h1>
             Your All in One
             <br />
@@ -1164,6 +1248,8 @@ export default function Home() {
         </div>
       </div>
 
+      {SHOW_NEW_YEAR && ready && <Confetti />}
+
       {/* ================= SCROLL PROGRESS ================= */}
 
       <motion.div
@@ -1279,6 +1365,13 @@ export default function Home() {
       </motion.header>
 
       {/* ================= HERO ================= */}
+
+      {SHOW_NEW_YEAR && isMobile && (
+        <div className="ny-banner">
+          <Fireworks />
+          <NewYearBadge />
+        </div>
+      )}
 
       {/* phones keep the original hero; tablet and desktop get the new one */}
       {isMobile ? (

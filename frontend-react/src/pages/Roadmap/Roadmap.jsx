@@ -2,26 +2,35 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./Roadmap.css?inline";
 import setupPage from "./Roadmap.page.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
+import { getToken, getUserRole } from "../../auth.js";
 
 export default function Roadmap() {
   usePage({
     title: "AI Career Roadmap | VentrixCarros",
-    description: "Build your personalized AI career roadmap with VentrixCarros.",
+    description:
+      "Build your personalized AI career roadmap with VentrixCarros.",
     css,
     bodyClass: "",
     setup: setupPage,
   });
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
       {" "}
-      <header className="site-header">
+      <header className="site-header" hidden={isSeeker}>
         {" "}
         <div className="container navbar">
           {" "}
-          <a href="/" aria-label="VentrixCarros Home">
+          <a href="/" className="logo" aria-label="VentrixCarros Home">
             {" "}
-            <img src="/logo.png" alt="VentrixCarros Logo" className="logo-image" />{" "}
+            <img
+              src="/logo.png"
+              alt="VentrixCarros Logo"
+              className="logo-image"
+            />{" "}
           </a>{" "}
           <div className="header-actions">
             {" "}
@@ -30,7 +39,12 @@ export default function Roadmap() {
               {" "}
               Dashboard{" "}
             </a>{" "}
-            <a href="/profile" className="profile-icon" title="Profile" aria-label="Open profile">
+            <a
+              href="/profile"
+              className="profile-icon"
+              title="Profile"
+              aria-label="Open profile"
+            >
               {" "}
               <svg
                 viewBox="0 0 24 24"
@@ -41,7 +55,8 @@ export default function Roadmap() {
                 strokeLinejoin="round"
               >
                 {" "}
-                <circle cx="12" cy="8" r="4"></circle> <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
+                <circle cx="12" cy="8" r="4"></circle>{" "}
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
               </svg>{" "}
             </a>{" "}
           </div>{" "}
@@ -64,9 +79,9 @@ export default function Roadmap() {
             </h1>{" "}
             <p>
               {" "}
-              Tell us where your career stands today and where you want to go. Our AI will create a
-              personalized roadmap with skills, milestones, practical projects and actionable
-              recommendations.{" "}
+              Tell us where your career stands today and where you want to go.
+              Our AI will create a personalized roadmap with skills, milestones,
+              practical projects and actionable recommendations.{" "}
             </p>{" "}
             <div className="hero-features">
               {" "}
@@ -91,9 +106,13 @@ export default function Roadmap() {
             {" "}
             <div>
               {" "}
-              <div className="section-eyebrow">Career development workspace</div>{" "}
+              <div className="section-eyebrow">
+                Career development workspace
+              </div>{" "}
               <h2>Your AI career roadmap</h2>{" "}
-              <p>Build a clear path from your current skills to your dream role.</p>{" "}
+              <p>
+                Build a clear path from your current skills to your dream role.
+              </p>{" "}
             </div>{" "}
             <div className="ai-badge">✦ Powered by Ventrix AI</div>{" "}
           </div>{" "}
@@ -106,17 +125,22 @@ export default function Roadmap() {
                 <div className="heading-icon">✦</div>{" "}
                 <div>
                   {" "}
-                  <h3>Build your roadmap</h3> <p>Share a few details to personalize your plan.</p>{" "}
+                  <h3>Build your roadmap</h3>{" "}
+                  <p>Share a few details to personalize your plan.</p>{" "}
                 </div>{" "}
               </div>{" "}
               <div className="form-section-title">01 — Your career profile</div>{" "}
               <div className="form-group">
                 {" "}
-                <label htmlFor="currentRole">What is your current role?</label>{" "}
+                <label htmlFor="currentRole">
+                  What is your current role?
+                </label>{" "}
                 <select id="currentRole">
                   <option value="Student / Fresher">Student / Fresher</option>
 
-                  <option value="Junior Frontend Developer">Junior Frontend Developer</option>
+                  <option value="Junior Frontend Developer">
+                    Junior Frontend Developer
+                  </option>
 
                   <option value="Frontend Developer">Frontend Developer</option>
 
@@ -134,19 +158,27 @@ export default function Roadmap() {
               </div>{" "}
               <div className="form-group">
                 {" "}
-                <label htmlFor="targetRole">What role do you want to achieve?</label>{" "}
+                <label htmlFor="targetRole">
+                  What role do you want to achieve?
+                </label>{" "}
                 <select id="targetRole">
-                  <option value="Senior Frontend Developer">Senior Frontend Developer</option>
+                  <option value="Senior Frontend Developer">
+                    Senior Frontend Developer
+                  </option>
 
                   <option value="React Developer">React Developer</option>
 
-                  <option value="Full-Stack Developer">Full-Stack Developer</option>
+                  <option value="Full-Stack Developer">
+                    Full-Stack Developer
+                  </option>
 
                   <option value="Product Designer">Product Designer</option>
 
                   <option value="Data Analyst">Data Analyst</option>
 
-                  <option value="Engineering Manager">Engineering Manager</option>
+                  <option value="Engineering Manager">
+                    Engineering Manager
+                  </option>
 
                   <option value="Other">Other (enter your target role)</option>
                 </select>{" "}
@@ -173,56 +205,90 @@ export default function Roadmap() {
               <div className="form-section-title">02 — Your current skills</div>{" "}
               <div className="form-group">
                 {" "}
-                <label htmlFor="skillInput">What skills do you already have?</label>{" "}
+                <label htmlFor="skillInput">
+                  What skills do you already have?
+                </label>{" "}
                 <div className="skill-input-row">
                   {" "}
-                  <input type="text" id="skillInput" placeholder="e.g. JavaScript, React, Python" />{" "}
-                  <button type="button" className="add-skill-button" id="addSkillButton">
+                  <input
+                    type="text"
+                    id="skillInput"
+                    placeholder="e.g. JavaScript, React, Python"
+                  />{" "}
+                  <button
+                    type="button"
+                    className="add-skill-button"
+                    id="addSkillButton"
+                  >
                     {" "}
                     + Add{" "}
                   </button>{" "}
                 </div>{" "}
-                <div className="field-hint"> Add all relevant technical and professional skills. </div>{" "}
+                <div className="field-hint">
+                  {" "}
+                  Add all relevant technical and professional skills.{" "}
+                </div>{" "}
                 <div className="selected-skills" id="selectedSkills">
                   {" "}
                   <span className="selected-skill">
                     {" "}
                     HTML{" "}
-                    <button type="button" className="remove-skill" aria-label="Remove HTML">
+                    <button
+                      type="button"
+                      className="remove-skill"
+                      aria-label="Remove HTML"
+                    >
                       ×
                     </button>{" "}
                   </span>{" "}
                   <span className="selected-skill">
                     {" "}
                     CSS{" "}
-                    <button type="button" className="remove-skill" aria-label="Remove CSS">
+                    <button
+                      type="button"
+                      className="remove-skill"
+                      aria-label="Remove CSS"
+                    >
                       ×
                     </button>{" "}
                   </span>{" "}
                   <span className="selected-skill">
                     {" "}
                     JavaScript{" "}
-                    <button type="button" className="remove-skill" aria-label="Remove JavaScript">
+                    <button
+                      type="button"
+                      className="remove-skill"
+                      aria-label="Remove JavaScript"
+                    >
                       ×
                     </button>{" "}
                   </span>{" "}
                 </div>{" "}
               </div>{" "}
               <div className="form-divider"></div>{" "}
-              <div className="form-section-title">03 — Your career ambition</div>{" "}
+              <div className="form-section-title">
+                03 — Your career ambition
+              </div>{" "}
               <div className="form-group">
                 {" "}
-                <label htmlFor="careerGoal">Describe your main career goal</label>{" "}
+                <label htmlFor="careerGoal">
+                  Describe your main career goal
+                </label>{" "}
                 <textarea
                   id="careerGoal"
                   placeholder="Example: I want to become a professional frontend developer, build modern web applications and get a job at a technology company..."
                 />{" "}
                 <div className="field-hint">
                   {" "}
-                  Tell the AI what you want to achieve and what motivates you.{" "}
+                  Tell the AI what you want to achieve and what motivates
+                  you.{" "}
                 </div>{" "}
               </div>{" "}
-              <button type="button" className="generate-button" id="generateButton">
+              <button
+                type="button"
+                className="generate-button"
+                id="generateButton"
+              >
                 {" "}
                 ✦ Generate my AI roadmap{" "}
               </button>{" "}
@@ -230,7 +296,12 @@ export default function Roadmap() {
                 {" "}
                 Your information is used to personalize your career plan.{" "}
               </div>{" "}
-              <div id="roadmapStatus" className="roadmap-status" role="status" aria-live="polite"></div>{" "}
+              <div
+                id="roadmapStatus"
+                className="roadmap-status"
+                role="status"
+                aria-live="polite"
+              ></div>{" "}
             </section>{" "}
             <section className="panel output-panel">
               {" "}
@@ -241,50 +312,68 @@ export default function Roadmap() {
                   <div className="heading-icon">↗</div>{" "}
                   <div>
                     {" "}
-                    <h3>Your career journey</h3> <p>Your personalized AI development plan.</p>{" "}
+                    <h3>Your career journey</h3>{" "}
+                    <p>Your personalized AI development plan.</p>{" "}
                   </div>{" "}
                 </div>{" "}
                 <div className="ai-generated-label">✦ AI GENERATED</div>{" "}
               </div>{" "}
               <div className="roadmap-empty" id="roadmapEmpty">
                 {" "}
-                <div className="empty-illustration">↗</div> <h3>Your roadmap starts here</h3>{" "}
+                <div className="empty-illustration">↗</div>{" "}
+                <h3>Your roadmap starts here</h3>{" "}
                 <p>
                   {" "}
-                  Complete your career profile and let Ventrix AI create a step-by-step plan designed around
-                  your goals.{" "}
+                  Complete your career profile and let Ventrix AI create a
+                  step-by-step plan designed around your goals.{" "}
                 </p>{" "}
                 <div className="empty-steps">
                   {" "}
-                  <span>01. Profile</span> <span>02. Skills</span> <span>03. AI Roadmap</span>{" "}
+                  <span>01. Profile</span> <span>02. Skills</span>{" "}
+                  <span>03. AI Roadmap</span>{" "}
                 </div>{" "}
               </div>{" "}
               <div className="roadmap-loading" id="roadmapLoading">
                 {" "}
-                <div className="loading-spinner"></div> <h3>Creating your career roadmap...</h3>{" "}
-                <p>Analyzing your skills and planning your next milestones.</p>{" "}
+                <div className="loading-spinner"></div>{" "}
+                <h3>Creating your career roadmap...</h3>{" "}
+                <p>
+                  Analyzing your skills and planning your next milestones.
+                </p>{" "}
               </div>{" "}
               <div className="roadmap-output" id="roadmapOutput">
                 {" "}
                 <div className="roadmap-summary">
                   {" "}
-                  <div className="summary-label">Your personalized career direction</div>{" "}
+                  <div className="summary-label">
+                    Your personalized career direction
+                  </div>{" "}
                   <h3 id="roadmapTitle"></h3> <p id="roadmapDescription"></p>{" "}
                   <div className="roadmap-meta">
                     {" "}
-                    <span className="meta-badge" id="roadmapDuration"></span>{" "}
+                    <span
+                      className="meta-badge"
+                      id="roadmapDuration"
+                    ></span>{" "}
                     <span className="meta-badge" id="milestoneCount"></span>{" "}
                     <span className="meta-badge">✦ AI personalized</span>{" "}
                   </div>{" "}
-                  <div className="roadmap-progress-wrap" id="roadmapProgressWrap">
+                  <div
+                    className="roadmap-progress-wrap"
+                    id="roadmapProgressWrap"
+                  >
                     {" "}
                     <div className="roadmap-progress-label">
                       {" "}
-                      <span>Milestone progress</span> <span id="roadmapProgressText">0% complete</span>{" "}
+                      <span>Milestone progress</span>{" "}
+                      <span id="roadmapProgressText">0% complete</span>{" "}
                     </div>{" "}
                     <div className="roadmap-progress-track">
                       {" "}
-                      <div className="roadmap-progress-fill" id="roadmapProgressFill"></div>{" "}
+                      <div
+                        className="roadmap-progress-fill"
+                        id="roadmapProgressFill"
+                      ></div>{" "}
                     </div>{" "}
                   </div>{" "}
                 </div>{" "}
@@ -292,17 +381,25 @@ export default function Roadmap() {
                   {" "}
                   <div className="result-section-heading">
                     {" "}
-                    <h4>Skills to develop</h4> <span>Skill-gap analysis</span>{" "}
+                    <h4>Skills to develop</h4>{" "}
+                    <span>Skill-gap analysis</span>{" "}
                   </div>{" "}
-                  <div className="skill-gap-box" id="roadmapSkillGaps"></div>{" "}
+                  <div
+                    className="skill-gap-box"
+                    id="roadmapSkillGaps"
+                  ></div>{" "}
                 </div>{" "}
                 <div className="result-section">
                   {" "}
                   <div className="result-section-heading">
                     {" "}
-                    <h4>Your development milestones</h4> <span>Step-by-step plan</span>{" "}
+                    <h4>Your development milestones</h4>{" "}
+                    <span>Step-by-step plan</span>{" "}
                   </div>{" "}
-                  <div className="roadmap-timeline" id="roadmapTimeline"></div>{" "}
+                  <div
+                    className="roadmap-timeline"
+                    id="roadmapTimeline"
+                  ></div>{" "}
                 </div>{" "}
                 <div className="result-section">
                   {" "}
@@ -310,15 +407,26 @@ export default function Roadmap() {
                     {" "}
                     <h4>Career recommendations</h4> <span>Next steps</span>{" "}
                   </div>{" "}
-                  <div className="recommendation-box" id="roadmapRecommendations"></div>{" "}
+                  <div
+                    className="recommendation-box"
+                    id="roadmapRecommendations"
+                  ></div>{" "}
                 </div>{" "}
                 <div className="roadmap-actions">
                   {" "}
-                  <button type="button" className="roadmap-action primary" id="saveRoadmap">
+                  <button
+                    type="button"
+                    className="roadmap-action primary"
+                    id="saveRoadmap"
+                  >
                     {" "}
                     ✓ Save roadmap{" "}
                   </button>{" "}
-                  <button type="button" className="roadmap-action" id="downloadRoadmap">
+                  <button
+                    type="button"
+                    className="roadmap-action"
+                    id="downloadRoadmap"
+                  >
                     {" "}
                     ↓ Download roadmap{" "}
                   </button>{" "}
@@ -333,24 +441,36 @@ export default function Roadmap() {
               <div>
                 {" "}
                 <h3>Your saved career roadmaps</h3>{" "}
-                <p>Roadmaps generated by you are stored securely in your account.</p>{" "}
+                <p>
+                  Roadmaps generated by you are stored securely in your account.
+                </p>{" "}
               </div>{" "}
-              <button type="button" className="history-refresh" id="refreshRoadmapHistory">
+              <button
+                type="button"
+                className="history-refresh"
+                id="refreshRoadmapHistory"
+              >
                 ↻ Refresh
               </button>{" "}
             </div>{" "}
             <div className="history-list" id="roadmapHistoryList">
               {" "}
-              <div className="history-empty">Loading your saved roadmaps...</div>{" "}
+              <div className="history-empty">
+                Loading your saved roadmaps...
+              </div>{" "}
             </div>{" "}
           </section>{" "}
           <section className="tips-section">
             {" "}
             <div className="tips-heading">
               {" "}
-              <div className="section-eyebrow">Make progress consistently</div>{" "}
+              <div className="section-eyebrow">
+                Make progress consistently
+              </div>{" "}
               <h2>Turn your roadmap into real results</h2>{" "}
-              <p>Small, consistent actions can create meaningful career growth.</p>{" "}
+              <p>
+                Small, consistent actions can create meaningful career growth.
+              </p>{" "}
             </div>{" "}
             <div className="tips-grid">
               {" "}
@@ -359,8 +479,8 @@ export default function Roadmap() {
                 <div className="tip-icon">✓</div> <h3>Set weekly goals</h3>{" "}
                 <p>
                   {" "}
-                  Break each milestone into manageable tasks. Review your progress every week and adjust your
-                  plan when necessary.{" "}
+                  Break each milestone into manageable tasks. Review your
+                  progress every week and adjust your plan when necessary.{" "}
                 </p>{" "}
               </article>{" "}
               <article className="tip-card">
@@ -368,8 +488,8 @@ export default function Roadmap() {
                 <div className="tip-icon">⌘</div> <h3>Build while learning</h3>{" "}
                 <p>
                   {" "}
-                  Turn new skills into practical projects. Real work helps demonstrate your abilities to
-                  potential employers.{" "}
+                  Turn new skills into practical projects. Real work helps
+                  demonstrate your abilities to potential employers.{" "}
                 </p>{" "}
               </article>{" "}
               <article className="tip-card">
@@ -377,8 +497,8 @@ export default function Roadmap() {
                 <div className="tip-icon">↗</div> <h3>Keep improving</h3>{" "}
                 <p>
                   {" "}
-                  Update your resume, portfolio and professional profiles as you complete milestones and gain
-                  new skills.{" "}
+                  Update your resume, portfolio and professional profiles as you
+                  complete milestones and gain new skills.{" "}
                 </p>{" "}
               </article>{" "}
             </div>{" "}

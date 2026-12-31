@@ -2,6 +2,7 @@ import { usePage } from "../../hooks/usePage.js";
 import css from "./CoverLetter.css?inline";
 import setupPage from "./CoverLetter.page.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
+import { getToken, getUserRole } from "../../auth.js";
 
 export default function CoverLetter() {
   usePage({
@@ -12,16 +13,23 @@ export default function CoverLetter() {
     setup: setupPage,
   });
 
+  // Job seekers already get the fixed top bar from SeekerSidebar.
+  const isSeeker = Boolean(getToken()) && getUserRole() === "JOB_SEEKER";
+
   return (
     <>
       {" "}
-      <header className="site-header">
+      <header className="site-header" hidden={isSeeker}>
         {" "}
         <div className="container navbar">
           {" "}
           <a href="/" className="logo" aria-label="VentrixCarros Home">
             {" "}
-            <img src="/logo.png" alt="VentrixCarros Logo" className="logo-image" />{" "}
+            <img
+              src="/logo.png"
+              alt="VentrixCarros Logo"
+              className="logo-image"
+            />{" "}
           </a>{" "}
           <div className="header-actions">
             {" "}
@@ -30,10 +38,15 @@ export default function CoverLetter() {
               {" "}
               Dashboard{" "}
             </a>{" "}
-            <a href="/profile" className="profile-icon" aria-label="Open profile" title="Profile">
+            <a
+              href="/profile"
+              className="profile-icon"
+              aria-label="Open profile"
+              title="Profile"
+            >
               {" "}
               <svg
-                xmlns="http\\://www.w3.org/2000/svg"
+                xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -43,7 +56,8 @@ export default function CoverLetter() {
                 aria-hidden="true"
               >
                 {" "}
-                <circle cx="12" cy="8" r="4"></circle> <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
+                <circle cx="12" cy="8" r="4"></circle>{" "}
+                <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>{" "}
               </svg>{" "}
             </a>{" "}
           </div>{" "}
@@ -60,8 +74,8 @@ export default function CoverLetter() {
           </h1>{" "}
           <p>
             {" "}
-            Create a personalized cover letter using your experience, skills, target role, company
-            information, and preferred writing tone.{" "}
+            Create a personalized cover letter using your experience, skills,
+            target role, company information, and preferred writing tone.{" "}
           </p>{" "}
         </div>{" "}
       </section>{" "}
@@ -76,7 +90,11 @@ export default function CoverLetter() {
               <div className="panel-heading">
                 {" "}
                 <h2>Tell us about the opportunity</h2>{" "}
-                <p> Add your personal details, experience, skills, and job details. </p>{" "}
+                <p>
+                  {" "}
+                  Add your personal details, experience, skills, and job
+                  details.{" "}
+                </p>{" "}
               </div>{" "}
               <div className="form-group">
                 {" "}
@@ -92,12 +110,22 @@ export default function CoverLetter() {
               <div className="form-group">
                 {" "}
                 <label htmlFor="jobTitle">Job title</label>{" "}
-                <input type="text" id="jobTitle" placeholder="Example: Frontend Developer" required />{" "}
+                <input
+                  type="text"
+                  id="jobTitle"
+                  placeholder="Example: Frontend Developer"
+                  required
+                />{" "}
               </div>{" "}
               <div className="form-group">
                 {" "}
                 <label htmlFor="companyName">Company name</label>{" "}
-                <input type="text" id="companyName" placeholder="Enter company name" required />{" "}
+                <input
+                  type="text"
+                  id="companyName"
+                  placeholder="Enter company name"
+                  required
+                />{" "}
               </div>{" "}
               <div className="form-group">
                 {" "}
@@ -140,21 +168,40 @@ export default function CoverLetter() {
                     {" "}
                     Professional{" "}
                   </button>{" "}
-                  <button type="button" className="tone-button" data-tone="Confident" aria-pressed="false">
+                  <button
+                    type="button"
+                    className="tone-button"
+                    data-tone="Confident"
+                    aria-pressed="false"
+                  >
                     {" "}
                     Confident{" "}
                   </button>{" "}
-                  <button type="button" className="tone-button" data-tone="Friendly" aria-pressed="false">
+                  <button
+                    type="button"
+                    className="tone-button"
+                    data-tone="Friendly"
+                    aria-pressed="false"
+                  >
                     {" "}
                     Friendly{" "}
                   </button>{" "}
-                  <button type="button" className="tone-button" data-tone="Concise" aria-pressed="false">
+                  <button
+                    type="button"
+                    className="tone-button"
+                    data-tone="Concise"
+                    aria-pressed="false"
+                  >
                     {" "}
                     Concise{" "}
                   </button>{" "}
                 </div>{" "}
               </div>{" "}
-              <button type="button" className="generate-button" id="generateButton">
+              <button
+                type="button"
+                className="generate-button"
+                id="generateButton"
+              >
                 {" "}
                 Generate cover letter{" "}
               </button>{" "}
@@ -165,32 +212,54 @@ export default function CoverLetter() {
                 {" "}
                 <div>
                   {" "}
-                  <h2>Cover letter preview</h2> <p> Review and edit your generated cover letter. </p>{" "}
+                  <h2>Cover letter preview</h2>{" "}
+                  <p> Review and edit your generated cover letter. </p>{" "}
                 </div>{" "}
                 <div className="preview-actions">
                   {" "}
-                  <button type="button" className="preview-action" id="copyButton">
+                  <button
+                    type="button"
+                    className="preview-action"
+                    id="copyButton"
+                  >
                     {" "}
                     Copy{" "}
                   </button>{" "}
-                  <button type="button" className="preview-action" id="downloadButton">
+                  <button
+                    type="button"
+                    className="preview-action"
+                    id="downloadButton"
+                  >
                     {" "}
                     Download PDF{" "}
                   </button>{" "}
-                  <button type="button" className="preview-action" id="saveButton">
+                  <button
+                    type="button"
+                    className="preview-action"
+                    id="saveButton"
+                  >
                     Save letter
                   </button>{" "}
                 </div>{" "}
               </div>{" "}
               <div className="letter-empty" id="letterEmpty">
                 {" "}
-                <div className="empty-icon">✦</div> <h3>Your cover letter will appear here</h3>{" "}
-                <p> Fill in your opportunity details and generate a personalized cover letter. </p>{" "}
+                <div className="empty-icon">✦</div>{" "}
+                <h3>Your cover letter will appear here</h3>{" "}
+                <p>
+                  {" "}
+                  Fill in your opportunity details and generate a personalized
+                  cover letter.{" "}
+                </p>{" "}
               </div>{" "}
               <div className="letter-loading" id="letterLoading">
                 {" "}
-                <span className="loading-spinner"></span> <h3>Writing your cover letter...</h3>{" "}
-                <p> Preparing your letter using your experience and skills. </p>{" "}
+                <span className="loading-spinner"></span>{" "}
+                <h3>Writing your cover letter...</h3>{" "}
+                <p>
+                  {" "}
+                  Preparing your letter using your experience and skills.{" "}
+                </p>{" "}
               </div>{" "}
               <article
                 className="letter-preview"
@@ -206,19 +275,33 @@ export default function CoverLetter() {
                   {" "}
                   Application details{" "}
                 </p>{" "}
-                <p> Dear Hiring Manager, </p> <p id="previewParagraphOne"></p>{" "}
-                <p id="previewParagraphTwo"></p> <p id="previewParagraphThree"></p>{" "}
+                <p>
+                  {" "}
+                  Dear Hiring Manager,{" "}
+                </p> <p id="previewParagraphOne"></p>{" "}
+                <p id="previewParagraphTwo"></p>{" "}
+                <p id="previewParagraphThree"></p>{" "}
                 <p className="letter-closing">
                   {" "}
                   Sincerely,
                   <br /> <strong id="previewClosingName">Your Name</strong>{" "}
                 </p>{" "}
               </article>{" "}
-              <p className="edit-hint" id="editHint" style={{ display: "none" }}>
+              <p
+                className="edit-hint"
+                id="editHint"
+                style={{ display: "none" }}
+              >
                 {" "}
-                Tip: Click inside the letter to edit its text before copying or downloading.{" "}
+                Tip: Click inside the letter to edit its text before copying or
+                downloading.{" "}
               </p>{" "}
-              <p className="letter-status" id="letterStatus" role="status" aria-live="polite">
+              <p
+                className="letter-status"
+                id="letterStatus"
+                role="status"
+                aria-live="polite"
+              >
                 {" "}
               </p>{" "}
             </section>{" "}
@@ -227,7 +310,11 @@ export default function CoverLetter() {
             <div className="panel-heading">
               <div>
                 <h2 id="historyTitle">Cover letter history</h2>
-                <p> Open a previous letter to edit it, or delete the ones you no longer need. </p>
+                <p>
+                  {" "}
+                  Open a previous letter to edit it, or delete the ones you no
+                  longer need.{" "}
+                </p>
               </div>
             </div>
             <p className="history-message" id="historyMessage">
@@ -242,7 +329,10 @@ export default function CoverLetter() {
               <div>
                 {" "}
                 <h2>Cover letter tips</h2>{" "}
-                <p> Use these suggestions to make your letter more effective. </p>{" "}
+                <p>
+                  {" "}
+                  Use these suggestions to make your letter more effective.{" "}
+                </p>{" "}
               </div>{" "}
             </div>{" "}
             <div className="tips-grid">
@@ -250,21 +340,29 @@ export default function CoverLetter() {
               <article className="tip-card">
                 {" "}
                 <div className="tip-icon">⌕</div> <h3>Match the job</h3>{" "}
-                <p> Mention skills and responsibilities that are important for the specific role. </p>{" "}
+                <p>
+                  {" "}
+                  Mention skills and responsibilities that are important for the
+                  specific role.{" "}
+                </p>{" "}
               </article>{" "}
               <article className="tip-card">
                 {" "}
                 <div className="tip-icon">✦</div> <h3>Show your value</h3>{" "}
                 <p>
                   {" "}
-                  Explain what you can contribute instead of only describing what you want from the
-                  company.{" "}
+                  Explain what you can contribute instead of only describing
+                  what you want from the company.{" "}
                 </p>{" "}
               </article>{" "}
               <article className="tip-card">
                 {" "}
                 <div className="tip-icon">✓</div> <h3>Keep it focused</h3>{" "}
-                <p> Use clear paragraphs and keep the letter concise and easy to scan. </p>{" "}
+                <p>
+                  {" "}
+                  Use clear paragraphs and keep the letter concise and easy to
+                  scan.{" "}
+                </p>{" "}
               </article>{" "}
             </div>{" "}
           </section>{" "}

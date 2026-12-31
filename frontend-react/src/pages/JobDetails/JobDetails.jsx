@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { usePage } from "../../hooks/usePage.js";
 import { API_ORIGIN } from "../../config.js";
-import { getToken, rememberRedirect } from "../../auth.js";
+import { getToken, getUserRole, rememberRedirect } from "../../auth.js";
 import BackToDashboard from "../../components/BackToDashboard.jsx";
 import jobsCss from "../Jobs/Jobs.css?inline";
 import css from "./JobDetails.css?inline";
@@ -19,12 +19,26 @@ function CompanyBadge({ job }) {
   const letter = (job.company?.name || "C").charAt(0).toUpperCase();
   if (!url || failed) return <div className="jd-logo">{letter}</div>;
   return (
-    <div className="jd-logo" style={{ background: "#fff", border: "1px solid #e5e7eb", overflow: "hidden" }}>
+    <div
+      className="jd-logo"
+      style={{
+        background: "#fff",
+        border: "1px solid #e5e7eb",
+        overflow: "hidden",
+      }}
+    >
       <img
         src={url}
         alt=""
         onError={() => setFailed(true)}
-        style={{ width: "100%", height: "100%", objectFit: "contain", padding: 4, boxSizing: "border-box", display: "block" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "contain",
+          padding: 4,
+          boxSizing: "border-box",
+          display: "block",
+        }}
       />
     </div>
   );
@@ -59,7 +73,9 @@ const STATUS_LABELS = {
 function storedUser() {
   try {
     return JSON.parse(
-      localStorage.getItem("ventrixUser") || sessionStorage.getItem("ventrixUser") || "null"
+      localStorage.getItem("ventrixUser") ||
+        sessionStorage.getItem("ventrixUser") ||
+        "null",
     );
   } catch {
     return null;
@@ -78,11 +94,15 @@ async function api(path, options = {}) {
       },
     });
   } catch {
-    throw new Error("Cannot connect to the server. Please try again in a moment.");
+    throw new Error(
+      "Cannot connect to the server. Please try again in a moment.",
+    );
   }
   const data = await response.json().catch(() => ({}));
   if (!response.ok || data.success === false) {
-    const error = new Error(data.message || `Request failed (${response.status}).`);
+    const error = new Error(
+      data.message || `Request failed (${response.status}).`,
+    );
     error.status = response.status;
     throw error;
   }
@@ -95,7 +115,11 @@ function MatchScore({ job, profile }) {
   const match = calculateJobMatch(job, profile);
   const level = match.score >= 70 ? "high" : match.score >= 40 ? "mid" : "low";
   const label =
-    level === "high" ? "Strong match" : level === "mid" ? "Good match" : "Low match";
+    level === "high"
+      ? "Strong match"
+      : level === "mid"
+        ? "Good match"
+        : "Low match";
   return (
     <div className={`jd-match jd-match-${level}`}>
       <div className="jd-match-top">
@@ -116,7 +140,8 @@ function MatchScore({ job, profile }) {
         {match.hasSkills ? (
           match.matchedSkills.length ? (
             <>
-              {label}. Your skills in this job: {match.matchedSkills.slice(0, 6).join(", ")}
+              {label}. Your skills in this job:{" "}
+              {match.matchedSkills.slice(0, 6).join(", ")}
               {match.matchedSkills.length > 6 ? " and more" : ""}.
             </>
           ) : (
@@ -136,7 +161,8 @@ function formatSalary(job) {
   const { salaryMin, salaryMax } = job;
   const currency = job.salaryCurrency || "INR";
   const format = (value) => Number(value).toLocaleString("en-IN");
-  if (salaryMin && salaryMax) return `${currency} ${format(salaryMin)} – ${format(salaryMax)}`;
+  if (salaryMin && salaryMax)
+    return `${currency} ${format(salaryMin)} – ${format(salaryMax)}`;
   if (salaryMin) return `From ${currency} ${format(salaryMin)}`;
   if (salaryMax) return `Up to ${currency} ${format(salaryMax)}`;
   return null;
@@ -146,7 +172,11 @@ function formatDate(value) {
   const date = new Date(value);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    : date.toLocaleDateString("en-IN", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+      });
 }
 
 export default function JobDetails() {
@@ -187,9 +217,14 @@ export default function JobDetails() {
 
     api(`/jobs/${encodeURIComponent(jobId)}`)
       .then((data) => !cancelled && setJob(data.job))
-      .catch((error) =>
-        !cancelled &&
-        setLoadError(error.status === 404 ? "This job is no longer available." : error.message)
+      .catch(
+        (error) =>
+          !cancelled &&
+          setLoadError(
+            error.status === 404
+              ? "This job is no longer available."
+              : error.message,
+          ),
       );
 
     if (token && role === "JOB_SEEKER") {
@@ -204,7 +239,9 @@ export default function JobDetails() {
       api("/applications/me")
         .then((data) => {
           if (cancelled) return;
-          const existing = (data.applications || []).find((item) => item.jobId === jobId);
+          const existing = (data.applications || []).find(
+            (item) => item.jobId === jobId,
+          );
           if (existing) setApplication(existing);
         })
         .catch(() => {});
@@ -230,13 +267,23 @@ export default function JobDetails() {
     // Phones sometimes give files no extension; the server checks the real type.
     const dot = file.name.lastIndexOf(".");
     const extension = dot > 0 ? file.name.slice(dot).toLowerCase() : "";
-    if (extension && !RESUME_EXTENSIONS.includes(extension) && !RESUME_MIME_TYPES.includes(file.type)) {
-      setMessage({ type: "error", text: "Resume must be a PDF, DOC, DOCX or TXT file." });
+    if (
+      extension &&
+      !RESUME_EXTENSIONS.includes(extension) &&
+      !RESUME_MIME_TYPES.includes(file.type)
+    ) {
+      setMessage({
+        type: "error",
+        text: "Resume must be a PDF, DOC, DOCX or TXT file.",
+      });
       event.target.value = "";
       return;
     }
     if (file.size > MAX_RESUME_BYTES) {
-      setMessage({ type: "error", text: "Resume files must be 5 MB or smaller." });
+      setMessage({
+        type: "error",
+        text: "Resume files must be 5 MB or smaller.",
+      });
       event.target.value = "";
       return;
     }
@@ -247,13 +294,19 @@ export default function JobDetails() {
     event.preventDefault();
     if (busy) return;
 
-    const useProfileResume = resumeChoice === "profile" && Boolean(profile?.resume);
-    if (!useProfileResume && resumeChoice === "upload" && !resume && (job.externalSource === "hire" || profile?.resume)) {
+    const useProfileResume =
+      resumeChoice === "profile" && Boolean(profile?.resume);
+    if (
+      !useProfileResume &&
+      resumeChoice === "upload" &&
+      !resume &&
+      (job.externalSource === "hire" || profile?.resume)
+    ) {
       setMessage({
         type: "error",
         text: profile?.resume
           ? "Please choose a file, or pick the resume from your profile."
-          : "Please attach your resume so the company can review it."
+          : "Please attach your resume so the company can review it.",
       });
       return;
     }
@@ -271,7 +324,10 @@ export default function JobDetails() {
       const data = await api("/applications", { method: "POST", body: form });
       setApplication(data.application);
       trackEvent("SubmitApplication", { content_name: job.title || "Job" });
-      setMessage({ type: "success", text: "Application sent! You can follow it on your Applications page." });
+      setMessage({
+        type: "success",
+        text: "Application sent! You can follow it on your Applications page.",
+      });
     } catch (error) {
       if (error.status === 401) return goToLogin();
       setMessage({ type: "error", text: error.message });
@@ -290,11 +346,17 @@ export default function JobDetails() {
     setBusy(true);
     setMessage(null);
     try {
-      const data = await api(`/applications/${encodeURIComponent(application.id)}/withdraw`, {
-        method: "PATCH",
-      });
+      const data = await api(
+        `/applications/${encodeURIComponent(application.id)}/withdraw`,
+        {
+          method: "PATCH",
+        },
+      );
       setApplication(data.application);
-      setMessage({ type: "success", text: "Application withdrawn. You can apply again below." });
+      setMessage({
+        type: "success",
+        text: "Application withdrawn. You can apply again below.",
+      });
     } catch (error) {
       if (error.status === 401) return goToLogin();
       setMessage({ type: "error", text: error.message });
@@ -308,16 +370,23 @@ export default function JobDetails() {
   const activeApplication =
     application && application.status !== "WITHDRAWN" ? application : null;
   const canWithdraw =
-    activeApplication && !["REJECTED", "OFFERED"].includes(activeApplication.status);
+    activeApplication &&
+    !["REJECTED", "OFFERED"].includes(activeApplication.status);
 
   const salary = job ? formatSalary(job) : null;
+  // Job seekers already have the shared top bar, so this page's header is for everyone else.
+  const isSeeker = Boolean(token) && getUserRole() === "JOB_SEEKER";
 
   return (
     <>
-      <header className="site-header">
+      <header className="site-header" hidden={isSeeker}>
         <div className="container navbar">
           <a href="/" aria-label="VentrixCarros Home">
-            <img src="/logo.png" alt="VentrixCarros Logo" className="logo-image" />
+            <img
+              src="/logo.png"
+              alt="VentrixCarros Logo"
+              className="logo-image"
+            />
           </a>
           <nav className="header-actions">
             <BackToDashboard className="header-link" homeLabel="Home" />
@@ -344,7 +413,9 @@ export default function JobDetails() {
             </div>
           )}
 
-          {!loadError && !job && <div className="jd-card jd-loading">Loading job…</div>}
+          {!loadError && !job && (
+            <div className="jd-card jd-loading">Loading job…</div>
+          )}
 
           {job && (
             <div className="jd-layout">
@@ -353,7 +424,9 @@ export default function JobDetails() {
                   <CompanyBadge job={job} />
                   <div>
                     <h1>{job.title}</h1>
-                    <p className="jd-company">{job.company?.name || "Company"}</p>
+                    <p className="jd-company">
+                      {job.company?.name || "Company"}
+                    </p>
                   </div>
                 </div>
 
@@ -362,7 +435,9 @@ export default function JobDetails() {
                   <span>◷ {JOB_TYPES[job.jobType] || job.jobType}</span>
                   {job.workMode && <span>{job.workMode}</span>}
                   {salary && <span>₹ {salary}</span>}
-                  {job.createdAt && <span>Posted {formatDate(job.createdAt)}</span>}
+                  {job.createdAt && (
+                    <span>Posted {formatDate(job.createdAt)}</span>
+                  )}
                 </div>
 
                 <h2>About the role</h2>
@@ -377,25 +452,32 @@ export default function JobDetails() {
               </article>
 
               <aside className="jd-card jd-apply">
-                {role === "JOB_SEEKER" && token && <MatchScore job={job} profile={profile} />}
+                {role === "JOB_SEEKER" && token && (
+                  <MatchScore job={job} profile={profile} />
+                )}
                 {activeApplication ? (
                   <>
                     <h2>You applied</h2>
                     <p className="jd-status">
                       Status:{" "}
                       <strong>
-                        {STATUS_LABELS[activeApplication.status] || activeApplication.status}
+                        {STATUS_LABELS[activeApplication.status] ||
+                          activeApplication.status}
                       </strong>
                     </p>
-                    {message && <div className={`message show ${message.type}`}>{message.text}</div>}
+                    {message && (
+                      <div className={`message show ${message.type}`}>
+                        {message.text}
+                      </div>
+                    )}
                     <a href="/applications" className="jd-button">
                       View my applications
                     </a>
                     {canWithdraw && (
                       <>
                         <p className="jd-hint jd-reapply-hint">
-                          You can apply for a job only once. To apply again, withdraw this
-                          application first.
+                          You can apply for a job only once. To apply again,
+                          withdraw this application first.
                         </p>
                         <button
                           type="button"
@@ -415,8 +497,14 @@ export default function JobDetails() {
                 ) : !token ? (
                   <>
                     <h2>Interested?</h2>
-                    <p>Log in or create a free account to apply for this job.</p>
-                    <button type="button" className="jd-button" onClick={goToLogin}>
+                    <p>
+                      Log in or create a free account to apply for this job.
+                    </p>
+                    <button
+                      type="button"
+                      className="jd-button"
+                      onClick={goToLogin}
+                    >
                       Log in to apply
                     </button>
                   </>
@@ -427,17 +515,27 @@ export default function JobDetails() {
                   </>
                 ) : (
                   <form onSubmit={apply} noValidate>
-                    <h2>{application ? "Apply again" : "Apply for this job"}</h2>
+                    <h2>
+                      {application ? "Apply again" : "Apply for this job"}
+                    </h2>
                     {application && !message && (
-                      <p className="jd-hint">You withdrew your earlier application for this job.</p>
+                      <p className="jd-hint">
+                        You withdrew your earlier application for this job.
+                      </p>
                     )}
 
                     <span className="jd-label" id="resumeLabel">
                       Resume {job.externalSource === "hire" ? "" : "(optional)"}
                     </span>
                     {profile?.resume ? (
-                      <div className="jd-resume-choice" role="radiogroup" aria-labelledby="resumeLabel">
-                        <label className={`jd-option${resumeChoice === "profile" ? " is-on" : ""}`}>
+                      <div
+                        className="jd-resume-choice"
+                        role="radiogroup"
+                        aria-labelledby="resumeLabel"
+                      >
+                        <label
+                          className={`jd-option${resumeChoice === "profile" ? " is-on" : ""}`}
+                        >
                           <input
                             type="radio"
                             name="resumeChoice"
@@ -453,7 +551,9 @@ export default function JobDetails() {
                             <small>{profile.resume.fileName}</small>
                           </span>
                         </label>
-                        <label className={`jd-option${resumeChoice === "upload" ? " is-on" : ""}`}>
+                        <label
+                          className={`jd-option${resumeChoice === "upload" ? " is-on" : ""}`}
+                        >
                           <input
                             type="radio"
                             name="resumeChoice"
@@ -483,8 +583,10 @@ export default function JobDetails() {
                           {profile && !profile.resume && (
                             <>
                               {" "}
-                              <a href="/profile">Save a resume on your profile</a> to apply faster
-                              next time.
+                              <a href="/profile">
+                                Save a resume on your profile
+                              </a>{" "}
+                              to apply faster next time.
                             </>
                           )}
                         </small>
@@ -512,11 +614,19 @@ export default function JobDetails() {
                       Let the company email me about this application
                     </label>
 
-                    {message && <div className={`message show ${message.type}`}>{message.text}</div>}
+                    {message && (
+                      <div className={`message show ${message.type}`}>
+                        {message.text}
+                      </div>
+                    )}
 
                     <p className="jd-terms-note">
                       By applying, you agree to our{" "}
-                      <a href="/terms-and-conditions" target="_blank" rel="noopener">
+                      <a
+                        href="/terms-and-conditions"
+                        target="_blank"
+                        rel="noopener"
+                      >
                         Terms and Conditions
                       </a>
                       .
