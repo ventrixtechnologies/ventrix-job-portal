@@ -43,10 +43,12 @@ function short(text, max) {
   return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }
 
+// Visible unless the job seeker hid their profile. Job seekers who have not
+// filled in a profile yet have no Profile row and are shown too.
 const visibleWhere = {
   role: "JOB_SEEKER",
   isActive: true,
-  profile: { is: { visibleToCompanies: true } }
+  OR: [{ profile: { is: null } }, { profile: { is: { visibleToCompanies: true } } }]
 };
 
 // GET /talent?search=&skill=&location=&page=1&limit=24
