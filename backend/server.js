@@ -20,6 +20,7 @@ const contactRoutes = require("./routes/contactRoutes");
 const supportRoutes = require("./routes/supportRoutes");
 const digestRoutes = require("./routes/digestRoutes");
 const salaryInsightsRoutes = require("./routes/salaryInsightsRoutes");
+const hireTalentRoutes = require("./routes/hireTalentRoutes");
 const path = require("path");
 const {
   authLimiter,
@@ -197,6 +198,7 @@ app.use("/api/v1/cover-letters", aiLimiter, coverLetterRoutes);
 app.use("/api/v1/mock-interviews", aiLimiter, mockInterviewRoutes);
 app.use("/api/v1/career-roadmaps", aiLimiter, careerRoadmapRoutes);
 app.use("/api/v1/salary-insights", aiLimiter, salaryInsightsRoutes);
+app.use("/api/v1/integrations/hire", hireTalentRoutes);
 
 // API 404 handler
 app.use("/api", (req, res) => {

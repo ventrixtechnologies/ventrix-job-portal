@@ -168,8 +168,58 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
       showMessage(accountMessage);
     });
 
+    // "Let companies find my profile" is saved on the server, because Ventrix Hire
+    // reads it. The other toggles are only kept in this browser.
+    const visibilityToggle = document.getElementById("companyVisibilityToggle");
+    const privacyMessage = document.getElementById("privacyMessage");
+    const authToken =
+      localStorage.getItem("ventrixToken") || sessionStorage.getItem("ventrixToken");
+
+    function setVisibilityUi(on) {
+      if (!visibilityToggle) return;
+      visibilityToggle.classList.toggle("active", on);
+      visibilityToggle.setAttribute("aria-pressed", String(on));
+    }
+
+    function showPrivacyMessage(text) {
+      if (!privacyMessage) return;
+      privacyMessage.textContent = text;
+      showMessage(privacyMessage);
+    }
+
+    if (visibilityToggle && authToken) {
+      fetch(API_ORIGIN + "/api/v1/profile/visibility", {
+        headers: { Authorization: `Bearer ${authToken}` }
+      })
+        .then((r) => r.json())
+        .then((d) => { if (d?.success) setVisibilityUi(Boolean(d.visibleToCompanies)); })
+        .catch(() => {});
+
+      listen(visibilityToggle, "click", async () => {
+        const next = !visibilityToggle.classList.contains("active");
+        visibilityToggle.disabled = true;
+        setVisibilityUi(next);
+        try {
+          const r = await fetch(API_ORIGIN + "/api/v1/profile/visibility", {
+            method: "PUT",
+            headers: { Authorization: `Bearer ${authToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify({ visibleToCompanies: next })
+          });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.success) throw new Error(d.message || "Could not save.");
+          setVisibilityUi(Boolean(d.visibleToCompanies));
+          showPrivacyMessage(d.message);
+        } catch (error) {
+          setVisibilityUi(!next);
+          showPrivacyMessage(error.message || "Could not save. Please try again.");
+        } finally {
+          visibilityToggle.disabled = false;
+        }
+      });
+    }
+
     document
-      .querySelectorAll(".toggle")
+      .querySelectorAll(".toggle[data-setting]")
       .forEach((toggle) => {
         const settingName =
           toggle.dataset.setting;

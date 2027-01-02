@@ -278,6 +278,23 @@ export default function Dashboard() {
 
       <main className="dashboard-main">
         <motion.div className="container" {...reveal}>
+          {/* Ask once whether companies on Ventrix Hire may find this profile */}
+          <div className="visibility-prompt" id="visibilityPrompt" hidden>
+            <div>
+              <strong>Let companies find you</strong>
+              <p>
+                Turn this on and companies hiring on Ventrix Hire can see your
+                profile, skills, contact details and resume. You can turn it
+                off any time in Settings.
+              </p>
+              <p className="visibility-prompt-status" id="visibilityPromptStatus" role="status"></p>
+            </div>
+            <div className="visibility-prompt-actions">
+              <button type="button" className="visibility-on" id="visibilityTurnOn">Turn on</button>
+              <button type="button" className="visibility-later" id="visibilityLater">Not now</button>
+            </div>
+          </div>
+
           {/* Hero and stats */}
           <div className="top-grid" id="overview">
             <motion.section className="welcome-card" variants={rise}>

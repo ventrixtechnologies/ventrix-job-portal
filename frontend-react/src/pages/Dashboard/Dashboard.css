@@ -674,3 +674,36 @@ body::before {
     transition: none !important;
   }
 }
+/* "Let companies find you" prompt */
+.visibility-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 18px 22px;
+  border: 1px solid var(--line, #e3e8f2);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+}
+.visibility-prompt[hidden] { display: none; }
+.visibility-prompt strong { display: block; font-size: 16px; margin-bottom: 4px; }
+.visibility-prompt p { margin: 0; color: var(--muted, #5b667a); font-size: 14px; line-height: 1.5; }
+.visibility-prompt .visibility-prompt-status { margin-top: 6px; color: var(--brand, #2563eb); font-weight: 600; }
+.visibility-prompt .visibility-prompt-status:empty { display: none; }
+.visibility-prompt-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.visibility-prompt-actions button {
+  min-height: 42px;
+  padding: 0 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--line, #e3e8f2);
+  background: transparent;
+  color: inherit;
+}
+.visibility-prompt-actions .visibility-on { background: var(--brand, #2563eb); border-color: transparent; color: #fff; }
+@media (max-width: 640px) {
+  .visibility-prompt { flex-direction: column; align-items: stretch; }
+  .visibility-prompt-actions button { flex: 1; }
+}

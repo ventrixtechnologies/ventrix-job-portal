@@ -198,6 +198,55 @@ const stringLimits = {
   githubUrl: 2048
 };
 
+// GET /api/v1/profile/visibility
+// Whether companies on Ventrix Hire can find this job seeker's profile and resume.
+router.get("/visibility", async (req, res) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const profile = await prisma.profile.findUnique({
+      where: { userId: req.auth.userId },
+      select: { visibleToCompanies: true, visibleToCompaniesAt: true }
+    });
+    return res.json({
+      success: true,
+      visibleToCompanies: Boolean(profile?.visibleToCompanies),
+      since: profile?.visibleToCompaniesAt || null
+    });
+  } catch (error) {
+    console.error("Get profile visibility failed:", error);
+    return res.status(500).json({ success: false, message: "Unable to load this setting right now." });
+  }
+});
+
+// PUT /api/v1/profile/visibility  { visibleToCompanies: true | false }
+router.put("/visibility", async (req, res) => {
+  try {
+    const prisma = req.app.locals.prisma;
+    const value = req.body?.visibleToCompanies;
+    if (typeof value !== "boolean") {
+      return res.status(400).json({ success: false, message: "visibleToCompanies must be true or false." });
+    }
+    const data = { visibleToCompanies: value, visibleToCompaniesAt: value ? new Date() : null };
+    const profile = await prisma.profile.upsert({
+      where: { userId: req.auth.userId },
+      create: { userId: req.auth.userId, ...data },
+      update: data,
+      select: { visibleToCompanies: true, visibleToCompaniesAt: true }
+    });
+    return res.json({
+      success: true,
+      message: value
+        ? "Companies on Ventrix Hire can now find your profile and resume."
+        : "Your profile is now hidden from companies on Ventrix Hire.",
+      visibleToCompanies: profile.visibleToCompanies,
+      since: profile.visibleToCompaniesAt
+    });
+  } catch (error) {
+    console.error("Update profile visibility failed:", error);
+    return res.status(500).json({ success: false, message: "Unable to save this setting right now." });
+  }
+});
+
 // GET /api/v1/profile/me
 router.get("/me", async (req, res) => {
   try {

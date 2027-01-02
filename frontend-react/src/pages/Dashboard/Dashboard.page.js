@@ -974,7 +974,57 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
     }
   }
 
+  // "Let companies find you" prompt. Shown until the job seeker turns it on
+  // or chooses "Not now" (then hidden for 30 days).
+  async function setupVisibilityPrompt() {
+    const box = document.getElementById("visibilityPrompt");
+    const onButton = document.getElementById("visibilityTurnOn");
+    const laterButton = document.getElementById("visibilityLater");
+    const status = document.getElementById("visibilityPromptStatus");
+    if (!box || !onButton || !laterButton) return;
+
+    const snoozed = Number(localStorage.getItem("visibilityPromptSnoozedUntil") || 0);
+    if (snoozed > Date.now()) return;
+
+    try {
+      const r = await fetch(`${API}/profile/visibility`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.success || d.visibleToCompanies) return;
+    } catch {
+      return;
+    }
+    box.hidden = false;
+
+    listen(laterButton, "click", () => {
+      localStorage.setItem("visibilityPromptSnoozedUntil", String(Date.now() + 30 * 864e5));
+      box.hidden = true;
+    });
+
+    listen(onButton, "click", async () => {
+      onButton.disabled = true;
+      try {
+        const r = await fetch(`${API}/profile/visibility`, {
+          method: "PUT",
+          headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ visibleToCompanies: true })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.success) throw new Error(d.message || "Could not save.");
+        if (status) status.textContent = d.message;
+        onButton.hidden = true;
+        laterButton.hidden = true;
+        timers.setTimeout(() => { box.hidden = true; }, 3000);
+      } catch (error) {
+        if (status) status.textContent = error.message || "Could not save. Please try again.";
+        onButton.disabled = false;
+      }
+    });
+  }
+
   if (token) {
     initializeDashboard();
+    setupVisibilityPrompt();
   }
 }

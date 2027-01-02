@@ -169,21 +169,23 @@ export default function Settings() {
                 </div>
                 <div className="setting-row">
                   <div className="setting-info">
-                    <strong>Show profile to employers</strong>
+                    <strong>Let companies find my profile</strong>
                     <span>
                       {" "}
-                      Allow employers to discover your professional
-                      profile.{" "}
+                      Companies hiring on Ventrix Hire can see your profile,
+                      skills, contact details and resume, and contact you
+                      about jobs. You can turn this off at any time.{" "}
                     </span>
                   </div>
                   <button
                     type="button"
-                    className="toggle active"
-                    data-setting="publicProfile"
-                    aria-label="Toggle public profile"
-                    aria-pressed="true"
+                    className="toggle"
+                    id="companyVisibilityToggle"
+                    aria-label="Let companies on Ventrix Hire find my profile"
+                    aria-pressed="false"
                   ></button>
                 </div>
+                <p className="save-message" id="privacyMessage" role="status"></p>
                 <div className="setting-row">
                   <div className="setting-info">
                     <strong>Show salary preferences</strong>

@@ -88,6 +88,11 @@ model Profile {
 
   completion Int @default(0)
 
+  // The job seeker agreed to let companies on Ventrix Hire find their profile
+  // and resume. Off until they turn it on in Settings > Privacy.
+  visibleToCompanies   Boolean   @default(false)
+  visibleToCompaniesAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
