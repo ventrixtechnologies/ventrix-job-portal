@@ -209,7 +209,8 @@ router.get("/visibility", async (req, res) => {
     });
     return res.json({
       success: true,
-      visibleToCompanies: Boolean(profile?.visibleToCompanies),
+      // No profile row yet means the default, which is visible.
+      visibleToCompanies: profile ? Boolean(profile.visibleToCompanies) : true,
       since: profile?.visibleToCompaniesAt || null
     });
   } catch (error) {

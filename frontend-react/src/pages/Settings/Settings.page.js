@@ -192,7 +192,7 @@ export default function setupPage({ navigate, listen, unlisten, timers }) {
         headers: { Authorization: `Bearer ${authToken}` }
       })
         .then((r) => r.json())
-        .then((d) => { if (d?.success) setVisibilityUi(Boolean(d.visibleToCompanies)); })
+        .then((d) => { if (d?.success) setVisibilityUi(d.visibleToCompanies !== false); })
         .catch(() => {});
 
       listen(visibilityToggle, "click", async () => {

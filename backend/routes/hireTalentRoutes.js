@@ -1,6 +1,6 @@
 // Server-to-server endpoints used by Ventrix Hire to show job seekers to companies
-// ("All candidates" in the Hire dashboard). Only job seekers who turned on
-// "Show profile to employers" in Settings > Privacy are returned.
+// ("All candidates" in the Hire dashboard). Job seekers who hid their profile
+// in Settings > Privacy are left out.
 // Every request needs the shared X-Portal-Key header (HIRE_INTEGRATION_KEY).
 const express = require("express");
 const crypto = require("crypto");

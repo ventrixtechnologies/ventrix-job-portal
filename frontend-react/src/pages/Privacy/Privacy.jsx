@@ -159,7 +159,7 @@ export default function Privacy() {
               <h2>4. Information sharing</h2>{" "}
               <p>
                 {" "}
-                We do not treat your personal information as public by default.
+                We do not make your personal information public.
                 Information may be shared when necessary to operate the
                 platform, provide requested services, comply with law, prevent
                 harm, or protect the rights and security of users and the
@@ -167,9 +167,12 @@ export default function Privacy() {
               </p>{" "}
               <p>
                 {" "}
-                If you choose to make your profile visible to employers, the
-                information included in that profile may be viewed by relevant
-                employers or platform users according to your settings.{" "}
+                Your job seeker profile (name, headline, skills, experience,
+                education, links, contact details and resume) can be seen by
+                companies with an active plan on Ventrix Hire, so they can
+                contact you about jobs. You can hide your profile at any time in
+                Settings &gt; Privacy, and it stops appearing to companies straight
+                away.{" "}
               </p>{" "}
             </section>{" "}
             <section className="policy-section" id="security">

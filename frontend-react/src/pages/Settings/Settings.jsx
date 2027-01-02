@@ -174,7 +174,7 @@ export default function Settings() {
                       {" "}
                       Companies hiring on Ventrix Hire can see your profile,
                       skills, contact details and resume, and contact you
-                      about jobs. You can turn this off at any time.{" "}
+                      about jobs. Turn this off to hide your profile.{" "}
                     </span>
                   </div>
                   <button
